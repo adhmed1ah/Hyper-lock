@@ -1,0 +1,9 @@
+{
+  "name": "Hyper Lock",
+  "short_name": "Hyper Lock",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0c0c12",
+  "theme_color": "#0c0c12",
+  "description": "Customization app for Xiaomi, Redmi and POCO devices"
+}
