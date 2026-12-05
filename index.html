@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111111">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101014">
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
   <title>Hyper Lock</title>
@@ -20,45 +20,58 @@
     <section class="modules">
 
       <div class="module">
-        <div class="icon" style="background:#1429b8">🔒</div>
+        <div class="icon lock-icon">
+          <svg viewBox="0 0 100 100">
+            <rect x="29" y="43" width="42" height="37" rx="8" fill="#eaf3ff"/>
+            <path d="M37 44V32a13 13 0 0 1 26 0v12" fill="none" stroke="#d8eaff" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="50" cy="59" r="6" fill="#1745db"/>
+            <path d="M50 63v7" stroke="#1745db" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
         <h3>Lock Screen</h3>
       </div>
 
       <div class="module">
-        <div class="icon" style="background:#008c80">📶</div>
+        <div class="icon status-icon">
+          <svg viewBox="0 0 100 100">
+            <rect x="19" y="60" width="12" height="20" rx="4" fill="#eaffff"/>
+            <rect x="38" y="46" width="12" height="34" rx="4" fill="#eaffff"/>
+            <rect x="57" y="32" width="12" height="48" rx="4" fill="#eaffff"/>
+            <rect x="76" y="17" width="9" height="63" rx="4" fill="#eaffff"/>
+          </svg>
+        </div>
         <h3>Status Bar</h3>
       </div>
 
       <div class="module">
-        <div class="icon" style="background:#6542df">🎨</div>
+        <div class="icon themes-icon">
+          <svg viewBox="0 0 100 100">
+            <path d="M50 17C29 17 14 32 14 51c0 18 14 32 32 32h8c7 0 11-7 7-13-3-5 0-9 6-9h4c10 0 16-8 15-18-2-15-17-26-36-26z" fill="#f5f0ff"/>
+            <circle cx="34" cy="40" r="6" fill="#a64bff"/>
+            <circle cx="52" cy="31" r="6" fill="#e74c9b"/>
+            <circle cx="69" cy="43" r="6" fill="#ff9b42"/>
+            <circle cx="36" cy="61" r="6" fill="#6b70ff"/>
+          </svg>
+        </div>
         <h3>Themes</h3>
       </div>
 
       <div class="module">
-        <div class="icon" style="background:#304be8">🕒</div>
+        <div class="icon clock-icon">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="34" fill="#f1f5ff"/>
+            <circle cx="50" cy="50" r="27" fill="#ffffff"/>
+            <path d="M50 32V51H67" fill="none" stroke="#1550db" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="50" cy="50" r="4" fill="#1550db"/>
+          </svg>
+        </div>
         <h3>Clock Style</h3>
-      </div>
-
-      <div class="module">
-        <div class="icon" style="background:#16ae79">⚙️</div>
-        <h3>Control Center</h3>
-      </div>
-
-      <div class="module">
-        <div class="icon" style="background:#0789c9">⌂</div>
-        <h3>Navigation</h3>
-      </div>
-
-      <div class="module">
-        <div class="icon" style="background:#00a99d">✦</div>
-        <h3>App Icons</h3>
       </div>
 
     </section>
   </main>
 
   <footer>Hyper Lock</footer>
-
   <script src="app.js"></script>
 </body>
 </html>
