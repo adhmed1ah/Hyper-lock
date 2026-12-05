@@ -1,6 +1,5 @@
-
 {
   "appId": "com.hyperlock.xiaomi",
   "appName": "Hyper Lock",
-  "webDir": "."
+  "webDir": "www"
 }
