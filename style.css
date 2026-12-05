@@ -1,114 +1,361 @@
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d2b">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <title>Hyper Lock</title>
 
-body {
-  background: #111111;
-  color: #ffffff;
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
-}
+  <style>
+    /* HYPER LOCK - SOFT 3D GLASS DESIGN */
 
-header {
-  background: #202020;
-  padding: 38px 25px;
-  border-bottom: 1px solid #303030;
-}
+    body {
+      background: #080d2b;
+    }
 
-.logo {
-  font-size: 34px;
-  font-weight: bold;
-}
+    .modules .icon {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      border-radius: 23px !important;
+      background: linear-gradient(
+        145deg,
+        #071b55,
+        #123fc2,
+        #391477
+      ) !important;
+      border: 1px solid rgba(100,220,255,0.45);
+      box-shadow:
+        0 2px 7px rgba(0,0,0,0.22),
+        inset 0 2px 5px rgba(255,255,255,0.24),
+        inset 0 -6px 10px rgba(0,0,40,0.38);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
 
-.container {
-  padding: 30px 20px;
-  max-width: 900px;
-  margin: auto;
-}
+    /* Soft glass reflection */
+    .modules .icon::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(
+        135deg,
+        rgba(255,255,255,.22),
+        rgba(255,255,255,.07) 25%,
+        transparent 55%,
+        rgba(0,220,255,.07)
+      );
+    }
 
-h1 {
-  font-size: 28px;
-  margin-bottom: 12px;
-}
+    /* Reduced light reflection */
+    .modules .icon::after {
+      content: "";
+      position: absolute;
+      top: 5%;
+      left: 12%;
+      width: 48%;
+      height: 12%;
+      border-radius: 50%;
+      background: rgba(255,255,255,.32);
+      filter: blur(9px);
+      z-index: 3;
+      pointer-events: none;
+    }
 
-.subtitle {
-  color: #aaaaaa;
-  margin-bottom: 28px;
-  line-height: 1.5;
-}
+    /* Icon artwork */
+    .modules .icon svg {
+      position: relative;
+      z-index: 1;
+      width: 72%;
+      height: 72%;
+      overflow: visible;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,.25));
+    }
 
-.modules {
-  display: flex;
-  flex-direction: column;
-  background: #202020;
-  padding: 15px;
-  border-radius: 18px;
-}
+    /* Module interaction */
+    .modules .module {
+      transition: transform .25s ease;
+    }
 
-.module {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  padding: 18px 5px;
-  min-height: 130px;
-  cursor: pointer;
-}
+    .modules .module:active .icon {
+      transform: scale(.96);
+      box-shadow:
+        0 2px 8px rgba(0,0,0,.25),
+        inset 0 2px 6px rgba(255,255,255,.28);
+    }
 
-.icon {
-  width: 90px;
-  height: 90px;
-  min-width: 90px;
-  border-radius: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  box-shadow: 0 5px 15px #0008;
-}
+    /* Module names */
+    .modules .module h3 {
+      color: #ffffff;
+      text-shadow: none;
+    }
 
-.icon svg {
-  width: 72%;
-  height: 72%;
-}
+    /* Hyper Lock title without glow */
+    header .logo {
+      color: white;
+      text-shadow: none !important;
+      animation: none !important;
+    }
 
-.lock-icon {
-  background: linear-gradient(145deg, #168cff, #1029d9);
-}
+    .subtitle {
+      color: #b9d8ff;
+    }
 
-.status-icon {
-  background: linear-gradient(145deg, #12d6b0, #00865f);
-}
+    footer {
+      color: #b9d8ff;
+    }
+  </style>
+</head>
 
-.themes-icon {
-  background: linear-gradient(145deg, #9148ff, #e94b9d);
-}
+<body>
 
-.clock-icon {
-  background: linear-gradient(145deg, #35aaff, #1740df);
-}
+<header>
+  <div class="logo">Hyper Lock</div>
+</header>
 
-.module h3 {
-  font-size: 23px;
-  font-weight: normal;
-}
+<main class="container">
+  <h1>Modules</h1>
+  <p class="subtitle">Customize your Xiaomi device</p>
 
-footer {
-  text-align: center;
-  color: #777777;
-  padding: 25px;
-}
+  <section class="modules">
 
-@media (max-width: 380px) {
-  .icon {
-    width: 78px;
-    height: 78px;
-    min-width: 78px;
-  }
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <rect x="25" y="43" width="50" height="42" rx="10" fill="white"/>
+          <path d="M35 44V32a15 15 0 0130 0v12" fill="none" stroke="#dceaff" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="50" cy="61" r="7" fill="#1745db"/>
+          <path d="M50 66v8" stroke="#1745db" stroke-width="5"/>
+        </svg>
+      </div>
+      <h3>Lock Screen</h3>
+    </div>
 
-  .module h3 {
-    font-size: 20px;
-  }
-}
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <path d="M20 70h12V48H20zM40 70h12V35H40zM60 70h12V23H60zM80 70h8V12h-8z" fill="white"/>
+        </svg>
+      </div>
+      <h3>Status Bar</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <path d="M50 15C28 15 13 31 13 51c0 20 15 34 34 34h9c9 0 13-9 8-16-4-6 0-10 7-10h7c9 0 13-8 11-18-3-16-19-26-39-26z" fill="white"/>
+          <circle cx="34" cy="42" r="6" fill="#9b50ff"/>
+          <circle cx="52" cy="31" r="6" fill="#ed4e9d"/>
+          <circle cx="69" cy="45" r="6" fill="#ff9c42"/>
+          <circle cx="37" cy="63" r="6" fill="#5574ff"/>
+        </svg>
+      </div>
+      <h3>Themes</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="35" fill="white"/>
+          <circle cx="50" cy="50" r="28" fill="#eaf2ff"/>
+          <path d="M50 29v22h18" fill="none" stroke="#1740df" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="4" fill="#1740df"/>
+        </svg>
+      </div>
+      <h3>Clock Style</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <rect x="17" y="20" width="66" height="60" rx="12" fill="white"/>
+          <path d="M29 35h42M29 50h42M29 65h42" stroke="#08a9a2" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="43" cy="35" r="6" fill="#ffca55"/>
+          <circle cx="62" cy="50" r="6" fill="#5577ff"/>
+        </svg>
+      </div>
+      <h3>Control Center</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <path d="M14 47L50 17l36 30v35H14z" fill="white"/>
+          <rect x="40" y="55" width="20" height="27" rx="3" fill="#5574ff"/>
+        </svg>
+      </div>
+      <h3>Home Up</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <path d="M25 72V43a25 25 0 0150 0v29l10 10H15z" fill="white"/>
+          <circle cx="50" cy="80" r="5" fill="#e43d7b"/>
+        </svg>
+      </div>
+      <h3>Notifications</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <path d="M50 15L22 43l28 28 28-28z" fill="white"/>
+          <path d="M50 85V45M50 45L37 58M50 45l13 13" stroke="#2452bd" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h3>Navigation</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <path d="M20 35h60M20 50h60M20 65h60" stroke="white" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="38" cy="35" r="9" fill="#42d8e9"/>
+          <circle cx="64" cy="50" r="9" fill="#43e5ad"/>
+          <circle cx="46" cy="65" r="9" fill="#ff77bb"/>
+        </svg>
+      </div>
+      <h3>Sound Assistant</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <path d="M50 14l29 12v22c0 20-13 31-29 39-16-8-29-19-29-39V26z" fill="white"/>
+          <path d="M55 29L37 55h13l-5 18 20-29H52z" fill="#7954e9"/>
+        </svg>
+      </div>
+      <h3>Battery Guardian</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <path d="M45 20a5 5 0 0110 0v36a18 18 0 11-10 0z" fill="white"/>
+          <circle cx="50" cy="73" r="9" fill="#ff7650"/>
+          <path d="M50 35v32" stroke="#ff7650" stroke-width="5"/>
+        </svg>
+      </div>
+      <h3>Thermal Guardian</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <rect x="18" y="18" width="27" height="27" rx="6" fill="white"/>
+          <rect x="55" y="18" width="27" height="27" rx="6" fill="#aaffdf"/>
+          <rect x="18" y="55" width="27" height="27" rx="6" fill="#aaffdf"/>
+          <rect x="55" y="55" width="27" height="27" rx="6" fill="white"/>
+        </svg>
+      </div>
+      <h3>App Manager</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <rect x="20" y="20" width="60" height="60" rx="12" fill="white"/>
+          <path d="M30 50h40M50 30v40" stroke="#2589d9" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h3>Widgets</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <path d="M50 15l30 12v22c0 20-14 31-30 39-16-8-30-19-30-39V27z" fill="white"/>
+          <path d="M35 49l10 10 21-23" fill="none" stroke="#16b980" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h3>Privacy</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <path d="M50 16l9 20 22 3-16 15 4 22-19-11-19 11 4-22-16-15 22-3z" fill="white"/>
+        </svg>
+      </div>
+      <h3>Game Mode</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <path d="M50 15v70M15 50h70M25 25l50 50M75 25L25 75" stroke="white" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="13" fill="#9deaff"/>
+        </svg>
+      </div>
+      <h3>Performance</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <path d="M18 30h64v52H18z" fill="white"/>
+          <path d="M18 30l12-12h40l12 12" fill="#bceaff"/>
+          <path d="M40 44h20v20H40z" fill="#3489dc"/>
+        </svg>
+      </div>
+      <h3>File Manager</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <rect x="15" y="25" width="70" height="50" rx="12" fill="white"/>
+          <circle cx="50" cy="50" r="17" fill="#32a9dc"/>
+          <circle cx="50" cy="50" r="10" fill="#dffaff"/>
+          <circle cx="72" cy="36" r="5" fill="#ffca53"/>
+        </svg>
+      </div>
+      <h3>Camera Tools</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="32" fill="none" stroke="white" stroke-width="8"/>
+          <path d="M50 30v21l15 10" stroke="white" stroke-width="7" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h3>Edge Lighting</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <rect x="20" y="20" width="60" height="60" rx="12" fill="white"/>
+          <path d="M32 38h36M32 50h36M32 62h25" stroke="#b44bd9" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h3>App Customization</h3>
+    </div>
+
+    <div class="module">
+      <div class="icon">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="33" fill="white"/>
+          <path d="M50 28v22l15 10" stroke="#3c58d8" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="4" fill="#3c58d8"/>
+        </svg>
+      </div>
+      <h3>About Hyper Lock</h3>
+    </div>
+
+  </section>
+</main>
+
+<footer>Hyper Lock</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
+        
