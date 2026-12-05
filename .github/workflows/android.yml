@@ -28,6 +28,12 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Prepare web files
+        run: |
+          mkdir -p www
+          cp index.html style.css app.js www/
+          if [ -f manifest.json ]; then cp manifest.json www/; fi
+
       - name: Add Android platform
         run: npx cap add android
 
@@ -46,3 +52,4 @@ jobs:
           name: Hyper-Lock-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          
