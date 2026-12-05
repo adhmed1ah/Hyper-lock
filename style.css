@@ -1,3 +1,4 @@
+
 * {
   margin: 0;
   padding: 0;
@@ -6,8 +7,9 @@
 
 body {
   background: #111111;
-  color: white;
+  color: #ffffff;
   font-family: Arial, sans-serif;
+  min-height: 100vh;
 }
 
 header {
@@ -23,16 +25,19 @@ header {
 
 .container {
   padding: 30px 20px;
+  max-width: 900px;
+  margin: auto;
 }
 
 h1 {
-  font-size: 25px;
-  margin-bottom: 10px;
+  font-size: 28px;
+  margin-bottom: 12px;
 }
 
 .subtitle {
-  color: #aaa;
+  color: #aaaaaa;
   margin-bottom: 28px;
+  line-height: 1.5;
 }
 
 .modules {
@@ -40,13 +45,14 @@ h1 {
   flex-direction: column;
   background: #202020;
   padding: 15px;
+  border-radius: 18px;
 }
 
 .module {
   display: flex;
   align-items: center;
   gap: 28px;
-  padding: 15px 5px;
+  padding: 18px 5px;
   min-height: 130px;
   cursor: pointer;
 }
@@ -59,7 +65,29 @@ h1 {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 43px;
+  overflow: hidden;
+  box-shadow: 0 5px 15px #0008;
+}
+
+.icon svg {
+  width: 72%;
+  height: 72%;
+}
+
+.lock-icon {
+  background: linear-gradient(145deg, #168cff, #1029d9);
+}
+
+.status-icon {
+  background: linear-gradient(145deg, #12d6b0, #00865f);
+}
+
+.themes-icon {
+  background: linear-gradient(145deg, #9148ff, #e94b9d);
+}
+
+.clock-icon {
+  background: linear-gradient(145deg, #35aaff, #1740df);
 }
 
 .module h3 {
@@ -69,7 +97,7 @@ h1 {
 
 footer {
   text-align: center;
-  color: #777;
+  color: #777777;
   padding: 25px;
 }
 
