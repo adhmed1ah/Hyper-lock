@@ -1,43 +1,21 @@
 
-document.addEventListener("DOMContentLoaded", () => {
-  console.log("Hyper Lock started");
+document.addEventListener("DOMContentLoaded", function () {
+  const main = document.querySelector("main");
+  const footer = document.querySelector("footer");
+
+  if (!main) {
+    alert("Error: Main section not found!");
+    return;
+  }
 
   const modules = document.querySelectorAll(".module");
 
-  const moduleDescriptions = {
-    "Lock Screen": "Customize your lock screen appearance.",
-    "Status Bar": "Customize status bar icons and appearance.",
-    "Themes": "Choose your favorite theme.",
-    "Clock Style": "Change your clock style.",
-    "Control Center": "Customize your control center.",
-    "Home Up": "Customize your home screen.",
-    "Notifications": "Manage notification appearance.",
-    "Navigation": "Customize navigation options.",
-    "Sound Assistant": "Explore sound settings.",
-    "Battery Guardian": "Explore battery options.",
-    "Thermal Guardian": "Monitor device temperature.",
-    "App Manager": "Manage your applications.",
-    "Widgets": "Explore available widgets.",
-    "Privacy": "Explore privacy options.",
-    "Game Mode": "Customize your gaming experience.",
-    "Performance": "Explore performance options.",
-    "File Manager": "Manage your files.",
-    "Camera Tools": "Explore camera tools.",
-    "Edge Lighting": "Customize edge lighting.",
-    "App Customization": "Customize application appearance.",
-    "About Hyper Lock": "About the Hyper Lock application."
-  };
+  modules.forEach(function (module) {
+    module.addEventListener("click", function () {
+      const heading = module.querySelector("h3");
+      if (!heading) return;
 
-  modules.forEach((module) => {
-    module.style.cursor = "pointer";
-
-    module.addEventListener("click", () => {
-      const name = module.querySelector("h3")?.textContent.trim();
-
-      if (!name) return;
-
-      const description =
-        moduleDescriptions[name] || "Module selected.";
+      const name = heading.textContent.trim();
 
       const oldPage = document.querySelector(".module-page");
       if (oldPage) oldPage.remove();
@@ -45,27 +23,32 @@ document.addEventListener("DOMContentLoaded", () => {
       const page = document.createElement("section");
       page.className = "module-page";
 
-      page.innerHTML = `
-        <button class="back-button" type="button">← Back</button>
-        <h2></h2>
-        <p></p>
-        <p class="module-message">
-          More customization features coming soon.
-        </p>
-      `;
+      const back = document.createElement("button");
+      back.className = "back-button";
+      back.textContent = "← Back";
 
-      page.querySelector("h2").textContent = name;
-      page.querySelector("p").textContent = description;
+      const title = document.createElement("h2");
+      title.textContent = name;
 
-      document.querySelector("main").style.display = "none";
-      document.querySelector("footer").style.display = "none";
+      const description = document.createElement("p");
+      description.textContent = "Customize your Xiaomi device with Hyper Lock.";
+
+      const message = document.createElement("p");
+      message.className = "module-message";
+      message.textContent = "More features coming soon.";
+
+      page.append(back, title, description, message);
+
+      main.style.display = "none";
+      if (footer) footer.style.display = "none";
 
       document.body.appendChild(page);
 
-      page.querySelector(".back-button").addEventListener("click", () => {
+      back.addEventListener("click", function () {
         page.remove();
-        document.querySelector("main").style.display = "";
-        document.querySelector("footer").style.display = "";
+        main.style.display = "";
+        if (footer) footer.style.display = "";
+        window.scrollTo(0, 0);
       });
 
       window.scrollTo(0, 0);
