@@ -50,7 +50,6 @@ header .logo {
   width: 100%;
 }
 
-/* REMOVE LARGE OUTER BOX */
 .modules .module {
   display: flex !important;
   flex-direction: row !important;
@@ -64,9 +63,9 @@ header .logo {
   border: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+  cursor: pointer;
 }
 
-/* SMALL COLORED ICON SQUARE */
 .modules .module .icon {
   width: 62px;
   height: 62px;
@@ -76,12 +75,7 @@ header .logo {
   align-items: center;
   justify-content: center;
   border-radius: 17px;
-  background: linear-gradient(
-    145deg,
-    #2874e9,
-    #1645bd,
-    #35128e
-  );
+  background: linear-gradient(145deg, #2874e9, #1645bd, #35128e);
   border: 1px solid rgba(155, 201, 255, 0.55);
   box-shadow: inset 0 1px 5px rgba(255, 255, 255, 0.18);
 }
@@ -92,7 +86,6 @@ header .logo {
   display: block;
 }
 
-/* MODULE NAME */
 .modules .module h3 {
   flex: 1;
   margin: 0;
@@ -104,7 +97,6 @@ header .logo {
   text-shadow: none !important;
 }
 
-/* TOUCH EFFECT */
 .modules .module:active {
   transform: scale(0.985);
 }
@@ -117,6 +109,51 @@ footer {
   color: #b9d8ff;
   font-size: 13px;
   margin-top: 25px;
+}
+
+/* MODULE INNER PAGES */
+.module-page {
+  width: 100%;
+  max-width: 850px;
+  min-height: 100vh;
+  margin: auto;
+  padding: 20px;
+  background: #080d2b;
+  color: #ffffff;
+}
+
+.module-page h2 {
+  margin-top: 35px;
+  font-size: 27px;
+  color: #ffffff;
+}
+
+.module-page p {
+  color: #b9d8ff;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.module-page .module-message {
+  margin-top: 35px;
+  padding: 18px;
+  background: rgba(40, 116, 233, 0.12);
+  border: 1px solid rgba(100, 160, 255, 0.25);
+  border-radius: 15px;
+}
+
+.back-button {
+  padding: 11px 20px;
+  color: white;
+  background: #1645bd;
+  border: 1px solid #4385f5;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.back-button:active {
+  transform: scale(0.96);
 }
 
 /* TABLET */
