@@ -11,6 +11,8 @@ body {
   font-family: Arial, sans-serif;
 }
 
+/* HEADER */
+
 header {
   padding: 22px 15px;
   text-align: center;
@@ -22,6 +24,8 @@ header .logo {
   color: white;
   text-shadow: none !important;
 }
+
+/* MAIN */
 
 .container {
   width: 100%;
@@ -40,30 +44,32 @@ header .logo {
   margin-bottom: 25px;
 }
 
-/* VERTICAL MODULE LIST */
+/* MODULES */
 
 .modules {
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 12px;
   width: 100%;
 }
 
-/* MODULE BOX */
+/* REMOVE OUTER BOX */
 
 .modules .module {
   display: flex;
   flex-direction: row;
   align-items: center;
+  justify-content: flex-start;
   gap: 16px;
-  width: 100%;
-  min-height: 88px;
-  padding: 12px 14px;
 
-  background: linear-gradient(110deg, #111d52, #142d79, #17145b);
-  border: 1px solid rgba(115, 169, 255, 0.35);
-  border-radius: 16px;
-  box-shadow: 0 3px 9px rgba(0,0,0,0.18);
+  width: 100%;
+  min-height: 75px;
+  padding: 8px 10px;
+
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0;
+  box-shadow: none !important;
 }
 
 /* ICON SQUARE */
@@ -78,25 +84,44 @@ header .logo {
   justify-content: center;
 
   border-radius: 17px;
-  background: linear-gradient(145deg, #2874e9, #1645bd, #35128e);
+
+  background: linear-gradient(
+    145deg,
+    #2874e9,
+    #1645bd,
+    #35128e
+  );
+
   border: 1px solid rgba(155,201,255,0.55);
+
+  box-shadow: inset 0 1px 5px rgba(255,255,255,0.18);
 }
 
 .modules .icon svg {
   width: 78%;
   height: 78%;
+  display: block;
 }
 
-/* MODULE NAME */
+/* TITLES */
 
 .modules .module h3 {
   flex: 1;
   margin: 0;
+
   color: #ffffff;
   font-size: 16px;
   font-weight: 600;
+  line-height: 1.4;
+
   text-align: left;
   text-shadow: none !important;
+}
+
+/* TOUCH EFFECT */
+
+.modules .module:active {
+  transform: scale(0.985);
 }
 
 /* FOOTER */
@@ -108,6 +133,40 @@ footer {
   color: #b9d8ff;
   font-size: 13px;
   margin-top: 25px;
+}
+
+/* TABLET */
+
+@media (min-width: 600px) {
+  .container {
+    padding: 25px;
+  }
+
+  .modules .module {
+    min-height: 85px;
+  }
+
+  .modules .icon {
+    width: 70px;
+    height: 70px;
+    min-width: 70px;
+  }
+
+  .modules .module h3 {
+    font-size: 18px;
+  }
+}
+
+/* DESKTOP */
+
+@media (min-width: 900px) {
+  .container {
+    max-width: 750px;
+  }
+
+  header .logo {
+    font-size: 38px;
+  }
 }
 
 /* SMALL PHONES */
@@ -122,18 +181,23 @@ footer {
   }
 
   .modules .module {
-    min-height: 78px;
-    padding: 9px 11px;
+    min-height: 68px;
     gap: 12px;
+    padding: 6px;
   }
 
   .modules .icon {
     width: 55px;
     height: 55px;
     min-width: 55px;
+    border-radius: 15px;
   }
 
   .modules .module h3 {
     font-size: 14px;
+  }
+
+  header .logo {
+    font-size: 28px;
   }
 }
