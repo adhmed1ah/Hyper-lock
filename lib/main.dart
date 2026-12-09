@@ -5,182 +5,8 @@ void main() {
   runApp(const HyperLockApp());
 }
 
-const Color bg = Color(0xFF10121A);
-const Color cardColor = Color(0xFF1D2230);
-const Color accent = Color(0xFF9A83FF);
-
-enum ModuleGroup { installed, performance }
-
-class HyperModule {
-  final String id;
-  final String name;
-  final String description;
-  final IconData icon;
-  final Color color;
-  final ModuleGroup group;
-  final List<String> features;
-  bool isInstalled;
-
-  HyperModule({
-    required this.id,
-    required this.name,
-    required this.description,
-    required this.icon,
-    required this.color,
-    required this.group,
-    required this.features,
-    this.isInstalled = true,
-  });
-}
-
-final List<HyperModule> modules = [
-  HyperModule(
-    id: 'lock',
-    name: 'Lock Screen',
-    description: 'تخصيص شاشة القفل',
-    icon: Icons.lock_clock_rounded,
-    color: Color(0xFF8275E8),
-    group: ModuleGroup.installed,
-    features: ['أنماط الساعة', 'خلفية القفل', 'التاريخ والوقت', 'اختصارات الشاشة', 'معاينة شاشة القفل'],
-  ),
-  HyperModule(
-    id: 'clock',
-    name: 'Clock Styles',
-    description: 'أنماط الساعات',
-    icon: Icons.access_time_rounded,
-    color: Color(0xFF4B9FE8),
-    group: ModuleGroup.installed,
-    features: ['الساعات الرقمية', 'الساعات التناظرية', 'ألوان الساعة', 'حجم الساعة', 'تصميم خاص'],
-  ),
-  HyperModule(
-    id: 'home',
-    name: 'Home Screen',
-    description: 'تخصيص الشاشة الرئيسية',
-    icon: Icons.home_rounded,
-    color: Color(0xFF50B8A0),
-    group: ModuleGroup.installed,
-    features: ['حجم الأيقونات', 'شبكة التطبيقات', 'ترتيب التطبيقات', 'تأثيرات الانتقال'],
-  ),
-  HyperModule(
-    id: 'theme',
-    name: 'Theme Park',
-    description: 'إنشاء وتخصيص الثيمات',
-    icon: Icons.palette_rounded,
-    color: Color(0xFFE58B55),
-    group: ModuleGroup.installed,
-    features: ['إنشاء ثيم', 'ألوان النظام', 'تخصيص الأيقونات', 'الخلفيات', 'الثيمات المحفوظة'],
-  ),
-  HyperModule(
-    id: 'quick',
-    name: 'Quick Settings',
-    description: 'تخصيص مركز التحكم',
-    icon: Icons.tune_rounded,
-    color: Color(0xFF36B9C5),
-    group: ModuleGroup.installed,
-    features: ['ترتيب الاختصارات', 'شكل الأزرار', 'ألوان اللوحة', 'معاينة مركز التحكم'],
-  ),
-  HyperModule(
-    id: 'nav',
-    name: 'Navigation Bar',
-    description: 'تخصيص شريط التنقل',
-    icon: Icons.smartphone_rounded,
-    color: Color(0xFF5C9BEA),
-    group: ModuleGroup.installed,
-    features: ['شكل شريط التنقل', 'الإيماءات', 'الألوان', 'حساسية السحب'],
-  ),
-  HyperModule(
-    id: 'wonder',
-    name: 'Live Wallpapers',
-    description: 'الخلفيات الحية',
-    icon: Icons.auto_awesome_rounded,
-    color: Color(0xFFB17AE5),
-    group: ModuleGroup.installed,
-    features: ['معرض الخلفيات', 'الخلفيات المتحركة', 'تأثيرات الحركة', 'معاينة الخلفية'],
-  ),
-  HyperModule(
-    id: 'keys',
-    name: 'Keys Cafe',
-    description: 'تصميم لوحة المفاتيح',
-    icon: Icons.keyboard_rounded,
-    color: Color(0xFFE878AA),
-    group: ModuleGroup.installed,
-    features: ['إنشاء لوحة مفاتيح', 'القوالب', 'ألوان المفاتيح', 'حجم الأزرار', 'إحصائيات الكتابة', 'اختبار سرعة الكتابة'],
-  ),
-  HyperModule(
-    id: 'hand',
-    name: 'One Hand Mode',
-    description: 'التحكم بيد واحدة',
-    icon: Icons.back_hand_rounded,
-    color: Color(0xFFDB9560),
-    group: ModuleGroup.installed,
-    features: ['حجم النافذة', 'موضع النافذة', 'طريقة التشغيل', 'معاينة الوضع'],
-  ),
-  HyperModule(
-    id: 'sound',
-    name: 'Sound Assistant',
-    description: 'إعدادات الصوت',
-    icon: Icons.equalizer_rounded,
-    color: Color(0xFF63B78B),
-    group: ModuleGroup.installed,
-    features: ['مستويات الصوت', 'مستوى صوت التطبيقات', 'أصوات التنبيه', 'معاينة لوحة الصوت'],
-  ),
-  HyperModule(
-    id: 'notifications',
-    name: 'Notification Manager',
-    description: 'إدارة الإشعارات',
-    icon: Icons.notifications_active_rounded,
-    color: Color(0xFFE7A04F),
-    group: ModuleGroup.installed,
-    features: ['إعدادات الإشعارات', 'شكل التنبيه', 'إدارة التطبيقات', 'معاينة الإشعارات'],
-  ),
-  HyperModule(
-    id: 'battery',
-    name: 'Battery Guardian',
-    description: 'مراقبة البطارية',
-    icon: Icons.battery_charging_full_rounded,
-    color: Color(0xFF63BD86),
-    group: ModuleGroup.performance,
-    features: ['مستوى البطارية', 'معلومات الشحن', 'استهلاك الطاقة', 'نصائح التوفير'],
-  ),
-  HyperModule(
-    id: 'thermal',
-    name: 'Thermal Monitor',
-    description: 'مراقبة حرارة الجهاز',
-    icon: Icons.thermostat_rounded,
-    color: Color(0xFFE37D62),
-    group: ModuleGroup.performance,
-    features: ['درجة حرارة البطارية', 'معلومات الحرارة', 'مراقبة الجهاز'],
-    isInstalled: false,
-  ),
-  HyperModule(
-    id: 'memory',
-    name: 'Memory Manager',
-    description: 'معلومات الذاكرة RAM',
-    icon: Icons.memory_rounded,
-    color: Color(0xFF669CE8),
-    group: ModuleGroup.performance,
-    features: ['معلومات RAM', 'الذاكرة المستخدمة', 'الذاكرة المتاحة'],
-  ),
-  HyperModule(
-    id: 'booster',
-    name: 'App Booster',
-    description: 'إدارة أداء التطبيقات',
-    icon: Icons.rocket_launch_rounded,
-    color: Color(0xFFAE82E9),
-    group: ModuleGroup.performance,
-    features: ['معلومات التطبيقات', 'إدارة التطبيقات', 'إعدادات الأداء'],
-    isInstalled: false,
-  ),
-  HyperModule(
-    id: 'storage',
-    name: 'Storage Manager',
-    description: 'معلومات مساحة التخزين',
-    icon: Icons.storage_rounded,
-    color: Color(0xFF49B9B4),
-    group: ModuleGroup.performance,
-    features: ['المساحة المستخدمة', 'المساحة المتاحة', 'معلومات التخزين'],
-  ),
-];
+const Color primaryColor = Color(0xFF6750A4);
+const Color pageColor = Color(0xFFF6F4FA);
 
 class HyperLockApp extends StatelessWidget {
   const HyperLockApp({super.key});
@@ -191,13 +17,10 @@ class HyperLockApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Hyper Lock',
       theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: bg,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: accent,
-          brightness: Brightness.dark,
-        ),
         useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: primaryColor),
+        scaffoldBackgroundColor: pageColor,
+        fontFamily: 'Roboto',
       ),
       home: const Directionality(
         textDirection: TextDirection.rtl,
@@ -206,6 +29,193 @@ class HyperLockApp extends StatelessWidget {
     );
   }
 }
+
+class HyperModule {
+  final String name;
+  final String description;
+  final IconData icon;
+  final Color color;
+  final String category;
+  final List<String> features;
+
+  const HyperModule({
+    required this.name,
+    required this.description,
+    required this.icon,
+    required this.color,
+    required this.category,
+    required this.features,
+  });
+}
+
+final List<HyperModule> modules = [
+  HyperModule(
+    name: 'شاشة القفل',
+    description: 'تخصيص شكل شاشة القفل',
+    icon: Icons.lock_outline,
+    color: Colors.deepPurple,
+    category: 'custom',
+    features: [
+      'تصميم الساعة',
+      'تغيير الخط',
+      'خلفية شاشة القفل',
+      'إظهار الإشعارات في المعاينة',
+      'اختصارات شاشة القفل',
+      'تأثيرات الخلفية',
+    ],
+  ),
+  HyperModule(
+    name: 'استوديو الثيمات',
+    description: 'أنشئ مظهرك الخاص',
+    icon: Icons.palette_outlined,
+    color: Colors.pink,
+    category: 'custom',
+    features: [
+      'اختيار الألوان',
+      'تغيير الخلفية',
+      'تخصيص الأيقونات',
+      'ألوان لوحة النظام',
+      'حفظ تصميمك',
+      'معاينة الثيم',
+    ],
+  ),
+  HyperModule(
+    name: 'لوحة المفاتيح',
+    description: 'تصميم وتجربة كتابة مميزة',
+    icon: Icons.keyboard_alt_outlined,
+    color: Colors.blue,
+    category: 'custom',
+    features: [
+      'اختيار شكل لوحة المفاتيح',
+      'تغيير ألوان الأزرار',
+      'تغيير خلفية لوحة المفاتيح',
+      'حجم الأزرار',
+      'معاينة لوحة المفاتيح',
+      'إحصائيات الكتابة التجريبية',
+    ],
+  ),
+  HyperModule(
+    name: 'لوحة الصوت',
+    description: 'معاينة وتخصيص مظهر الصوت',
+    icon: Icons.volume_up_outlined,
+    color: Colors.orange,
+    category: 'custom',
+    features: [
+      'شكل لوحة الصوت',
+      'لون لوحة الصوت',
+      'معاينة مستوى الصوت',
+      'مظهر شريط الصوت',
+      'إعدادات الصوت التجريبية',
+    ],
+  ),
+  HyperModule(
+    name: 'مركز الإشعارات',
+    description: 'تنظيم مظهر الإشعارات',
+    icon: Icons.notifications_active_outlined,
+    color: Colors.teal,
+    category: 'custom',
+    features: [
+      'تصميم الإشعارات',
+      'معاينة الإشعارات',
+      'ترتيب البطاقات',
+      'مظهر لوحة الإشعارات',
+      'إعدادات العرض',
+    ],
+  ),
+  HyperModule(
+    name: 'الساعة',
+    description: 'أنماط مختلفة للساعة',
+    icon: Icons.access_time,
+    color: Colors.indigo,
+    category: 'custom',
+    features: [
+      'أنماط الساعة',
+      'تغيير لون الساعة',
+      'تغيير حجم الساعة',
+      'عرض التاريخ',
+      'معاينة الساعة',
+    ],
+  ),
+  HyperModule(
+    name: 'الشاشة الرئيسية',
+    description: 'تنظيم شكل الشاشة الرئيسية',
+    icon: Icons.home_outlined,
+    color: Colors.green,
+    category: 'custom',
+    features: [
+      'تخصيص شبكة التطبيقات',
+      'حجم الأيقونات',
+      'تنظيم الصفحات',
+      'معاينة الشاشة الرئيسية',
+      'إعدادات المظهر',
+    ],
+  ),
+  HyperModule(
+    name: 'الإيماءات',
+    description: 'اختصارات وحركات الاستخدام',
+    icon: Icons.gesture,
+    color: Colors.cyan,
+    category: 'custom',
+    features: [
+      'معاينة الإيماءات',
+      'اختصارات الحركة',
+      'إعدادات اللمس',
+      'شرح طرق الاستخدام',
+    ],
+  ),
+  HyperModule(
+    name: 'حارس البطارية',
+    description: 'معلومات ومراقبة البطارية',
+    icon: Icons.battery_charging_full,
+    color: Colors.lightGreen,
+    category: 'performance',
+    features: [
+      'معلومات البطارية',
+      'حالة الشحن',
+      'نصائح توفير الطاقة',
+      'متابعة استهلاك البطارية',
+    ],
+  ),
+  HyperModule(
+    name: 'مدير الذاكرة',
+    description: 'معلومات الذاكرة والتطبيقات',
+    icon: Icons.memory,
+    color: Colors.blueGrey,
+    category: 'performance',
+    features: [
+      'معلومات الذاكرة',
+      'التطبيقات المستخدمة',
+      'نصائح لتحسين الأداء',
+      'متابعة مساحة التخزين',
+    ],
+  ),
+  HyperModule(
+    name: 'مراقبة الحرارة',
+    description: 'متابعة حرارة الجهاز',
+    icon: Icons.thermostat,
+    color: Colors.redAccent,
+    category: 'performance',
+    features: [
+      'معلومات الحرارة',
+      'نصائح الاستخدام',
+      'متابعة حالة الجهاز',
+      'إرشادات تقليل الحرارة',
+    ],
+  ),
+  HyperModule(
+    name: 'مساعد التطبيقات',
+    description: 'إدارة التطبيقات ومعلوماتها',
+    icon: Icons.apps_outlined,
+    color: Colors.deepOrange,
+    category: 'performance',
+    features: [
+      'قائمة التطبيقات',
+      'معلومات التطبيقات',
+      'إدارة الاستخدام',
+      'نصائح الأداء',
+    ],
+  ),
+];
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -219,11 +229,9 @@ class _MainPageState extends State<MainPage> {
 
   List<HyperModule> get visibleModules {
     if (selectedTab == 0) {
-      return modules.where((m) =>
-          m.group == ModuleGroup.installed && m.isInstalled).toList();
+      return modules.where((m) => m.category == 'custom').toList();
     }
-    return modules.where((m) =>
-        m.group == ModuleGroup.performance).toList();
+    return modules.where((m) => m.category == 'performance').toList();
   }
 
   void openModule(HyperModule module) {
@@ -238,31 +246,28 @@ class _MainPageState extends State<MainPage> {
     );
   }
 
-  void installModule(HyperModule module) {
-    setState(() => module.isInstalled = true);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('تمت إضافة ${module.name} إلى الوحدات المثبتة')),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: pageColor,
         title: const Text(
           'Hyper Lock',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 23),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.settings_outlined),
+            icon: const Icon(Icons.info_outline),
             onPressed: () {
-              Navigator.push(context, MaterialPageRoute(
-                builder: (_) => const Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: AboutPage(),
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: AboutPage(),
+                  ),
                 ),
-              ));
+              );
             },
           ),
         ],
@@ -270,55 +275,49 @@ class _MainPageState extends State<MainPage> {
       body: Column(
         children: [
           Container(
-            margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            margin: const EdgeInsets.all(16),
             padding: const EdgeInsets.all(5),
             decoration: BoxDecoration(
-              color: cardColor,
-              borderRadius: BorderRadius.circular(17),
+              color: Colors.black.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(18),
             ),
             child: Row(
               children: [
-                _tabButton('الوحدات المثبتة', Icons.grid_view_rounded, 0),
-                _tabButton('الأداء والبطارية', Icons.battery_charging_full, 1),
+                _tabButton('التخصيص', 0, Icons.dashboard_customize),
+                _tabButton('الأداء والبطارية', 1, Icons.battery_full),
               ],
             ),
           ),
           Expanded(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              child: ListView(
-                key: ValueKey(selectedTab),
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                children: [
-                  Text(
-                    selectedTab == 0 ? 'وحدات التخصيص' : 'أدوات النظام والأداء',
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: Text(
+                    selectedTab == 0
+                        ? 'أدوات التخصيص'
+                        : 'أدوات الأداء',
                     style: const TextStyle(
-                      fontSize: 19,
+                      fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 5),
-                  Text(
-                    selectedTab == 0
-                        ? 'اختر الأداة التي تريد تخصيصها'
-                        : 'معلومات وأدوات مراقبة الجهاز',
-                    style: const TextStyle(color: Colors.white54),
-                  ),
-                  const SizedBox(height: 15),
-                  ...visibleModules.map((module) => ModuleCard(
+                ),
+                ...visibleModules.map(
+                  (module) => ModuleCard(
                     module: module,
-                    onOpen: () => openModule(module),
-                    onInstall: () => installModule(module),
-                  )),
-                  const SizedBox(height: 15),
-                  const Center(
-                    child: Text(
-                      'Hyper Lock • Xiaomi / Redmi / POCO',
-                      style: TextStyle(color: Colors.white38, fontSize: 12),
-                    ),
+                    onTap: () => openModule(module),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 12),
+                const Center(
+                  child: Text(
+                    'Hyper Lock • Xiaomi / Redmi / POCO',
+                    style: TextStyle(color: Colors.grey, fontSize: 12),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -326,31 +325,34 @@ class _MainPageState extends State<MainPage> {
     );
   }
 
-  Widget _tabButton(String title, IconData icon, int index) {
-    final active = selectedTab == index;
+  Widget _tabButton(String title, int index, IconData icon) {
+    final selected = selectedTab == index;
     return Expanded(
-      child: GestureDetector(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
         onTap: () => setState(() => selectedTab = index),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 5),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 13),
           decoration: BoxDecoration(
-            color: active ? const Color(0xFF55488E) : Colors.transparent,
-            borderRadius: BorderRadius.circular(13),
+            color: selected ? primaryColor : Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 18, color: active ? Colors.white : Colors.white60),
-              const SizedBox(width: 6),
+              Icon(
+                icon,
+                size: 18,
+                color: selected ? Colors.white : Colors.black54,
+              ),
+              const SizedBox(width: 7),
               Flexible(
                 child: Text(
                   title,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: active ? FontWeight.bold : FontWeight.normal,
-                    color: active ? Colors.white : Colors.white60,
+                    color: selected ? Colors.white : Colors.black87,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -364,41 +366,42 @@ class _MainPageState extends State<MainPage> {
 
 class ModuleCard extends StatelessWidget {
   final HyperModule module;
-  final VoidCallback onOpen;
-  final VoidCallback onInstall;
+  final VoidCallback onTap;
 
   const ModuleCard({
     super.key,
     required this.module,
-    required this.onOpen,
-    required this.onInstall,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: cardColor,
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 11),
+      color: Colors.white,
+      elevation: 1,
+      margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Colors.white10),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onOpen,
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
+          padding: const EdgeInsets.all(14),
           child: Row(
             children: [
               Container(
-                width: 53,
-                height: 53,
+                width: 54,
+                height: 54,
                 decoration: BoxDecoration(
-                  color: module.color.withOpacity(.17),
-                  borderRadius: BorderRadius.circular(16),
+                  color: module.color.withValues(alpha: 0.13),
+                  borderRadius: BorderRadius.circular(17),
                 ),
-                child: Icon(module.icon, color: module.color, size: 29),
+                child: Icon(
+                  module.icon,
+                  color: module.color,
+                  size: 29,
+                ),
               ),
               const SizedBox(width: 13),
               Expanded(
@@ -408,32 +411,23 @@ class ModuleCard extends StatelessWidget {
                     Text(
                       module.name,
                       style: const TextStyle(
-                        fontSize: 15,
                         fontWeight: FontWeight.bold,
+                        fontSize: 16,
                       ),
                     ),
                     const SizedBox(height: 5),
                     Text(
                       module.description,
                       style: const TextStyle(
+                        color: Colors.black54,
                         fontSize: 12,
-                        color: Colors.white60,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 5),
-              IconButton(
-                onPressed: module.isInstalled ? onOpen : onInstall,
-                icon: Icon(
-                  module.isInstalled
-                      ? Icons.chevron_left_rounded
-                      : Icons.download_rounded,
-                  color: module.isInstalled ? Colors.white60 : module.color,
-                ),
-                tooltip: module.isInstalled ? 'فتح الأداة' : 'إضافة الأداة',
-              ),
+              const SizedBox(width: 8),
+              Icon(Icons.arrow_forward_ios, size: 17, color: module.color),
             ],
           ),
         ),
@@ -444,6 +438,7 @@ class ModuleCard extends StatelessWidget {
 
 class ModulePage extends StatefulWidget {
   final HyperModule module;
+
   const ModulePage({super.key, required this.module});
 
   @override
@@ -452,185 +447,293 @@ class ModulePage extends StatefulWidget {
 
 class _ModulePageState extends State<ModulePage> {
   final Map<String, bool> settings = {};
-  double level = 50;
-  int selectedColor = 0;
+  Color selectedColor = primaryColor;
+  double intensity = 0.5;
+  int selectedStyle = 0;
 
-  final List<Color> palette = const [
-    Color(0xFF9A83FF),
-    Color(0xFF4B9FE8),
-    Color(0xFFE878AA),
-    Color(0xFF50B8A0),
-    Color(0xFFE58B55),
-    Color(0xFF55C4D2),
-    Color(0xFFFFFFFF),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    for (final feature in widget.module.features) {
+      settings[feature] = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final module = widget.module;
-
     return Scaffold(
       appBar: AppBar(
-        title: Text(module.name),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: () => setState(() {
-              settings.clear();
-              level = 50;
-              selectedColor = 0;
-            }),
-          ),
-        ],
+        title: Text(widget.module.name),
+        backgroundColor: pageColor,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  module.color.withOpacity(.25),
-                  cardColor,
-                ],
-              ),
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  width: 76,
-                  height: 76,
-                  decoration: BoxDecoration(
-                    color: module.color.withOpacity(.2),
-                    borderRadius: BorderRadius.circular(23),
-                  ),
-                  child: Icon(module.icon, size: 42, color: module.color),
-                ),
-                const SizedBox(height: 13),
-                Text(
-                  module.name,
-                  style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  module.description,
-                  style: const TextStyle(color: Colors.white70),
-                ),
-              ],
-            ),
-          ),
+          _moduleHeader(),
+          const SizedBox(height: 18),
+          _previewSection(),
           const SizedBox(height: 22),
-          if (module.id == 'keys') _keyboardPreview(),
-          if (module.id == 'theme') _themePreview(),
-          if (module.id == 'sound') _soundPreview(),
-          if (module.id == 'clock') _clockPreview(),
           const Text(
             'الإعدادات والخصائص',
             style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 12),
-          ...module.features.map((feature) => Card(
-            color: cardColor,
-            elevation: 0,
-            margin: const EdgeInsets.only(bottom: 9),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: SwitchListTile(
-              secondary: Icon(
-                Icons.tune_rounded,
-                color: module.color,
-              ),
-              title: Text(feature, style: const TextStyle(fontSize: 14)),
-              value: settings[feature] ?? false,
-              activeColor: module.color,
-              onChanged: (value) {
-                setState(() => settings[feature] = value);
-              },
-            ),
-          )),
-          const SizedBox(height: 15),
-          Card(
-            color: cardColor,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'اختيار اللون',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 15),
-                  Wrap(
-                    spacing: 13,
-                    children: List.generate(palette.length, (i) =>
-                      GestureDetector(
-                        onTap: () => setState(() => selectedColor = i),
-                        child: CircleAvatar(
-                          radius: 18,
-                          backgroundColor: palette[i],
-                          child: selectedColor == i
-                              ? const Icon(Icons.check, color: Colors.black)
-                              : null,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'مستوى التأثير',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  Slider(
-                    value: level,
-                    min: 0,
-                    max: 100,
-                    divisions: 20,
-                    activeColor: module.color,
-                    onChanged: (v) => setState(() => level = v),
-                  ),
-                  Text('${level.round()}%'),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 10),
+          ...widget.module.features.map(_featureTile),
+          const SizedBox(height: 20),
+          _colorSection(),
+          const SizedBox(height: 20),
+          _intensitySection(),
+          const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('تم حفظ إعدادات المعاينة لهذه الجلسة.'),
+                  content: Text('تم حفظ اختيارات المعاينة داخل هذه الجلسة'),
                 ),
               );
             },
-            icon: const Icon(Icons.save_rounded),
-            label: const Text('حفظ إعدادات المعاينة'),
+            icon: const Icon(Icons.save_outlined),
+            label: const Text('حفظ الاختيارات'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(double.infinity, 52),
+            ),
           ),
-          const SizedBox(height: 25),
+          const SizedBox(height: 12),
+          const Text(
+            'بعض الخصائص هنا تجريبية ولا تغيّر إعدادات النظام الفعلية.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.grey, fontSize: 12),
+          ),
         ],
       ),
     );
   }
 
+  Widget _moduleHeader() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            widget.module.color,
+            widget.module.color.withValues(alpha: 0.65),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Row(
+        children: [
+          Icon(widget.module.icon, color: Colors.white, size: 42),
+          const SizedBox(width: 15),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.module.name,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  widget.module.description,
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _previewSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'معاينة التصميم',
+          style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 10),
+        if (widget.module.name == 'لوحة المفاتيح')
+          _keyboardPreview()
+        else if (widget.module.name == 'استوديو الثيمات')
+          _themePreview()
+        else if (widget.module.name == 'لوحة الصوت')
+          _soundPreview()
+        else if (widget.module.name == 'الساعة')
+          _clockPreview()
+        else if (widget.module.name == 'شاشة القفل')
+          _lockPreview()
+        else
+          _genericPreview(),
+      ],
+    );
+  }
+
   Widget _keyboardPreview() {
-    return Card(
-      color: const Color(0xFF292D3A),
-      margin: const EdgeInsets.only(bottom: 20),
-      child: Padding(
-        padding: const EdgeInsets.all(13),
-        child: Column(
-          children: [
-            const Text('معاينة لوحة المفاتيح'),
-            const SizedBox(height: 12),
-            for (final line in ['Q W E R T Y U I O P', 'A S D F G H J K L', 'Z X C V B N M'])
-              Row(
-                children: line.split(' ').map((letter) => Expanded(
+    const rows = [
+      ['ض', 'ص', 'ث', 'ق', 'ف', 'غ', 'ع'],
+      ['ه', 'خ', 'ح', 'ج', 'د', 'ش', 'س'],
+      ['ي', 'ب', 'ل', 'ا', 'ت', 'ن', 'م'],
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: selectedColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        children: [
+          const Text('معاينة لوحة المفاتيح'),
+          const SizedBox(height: 12),
+          ...rows.map(
+            (letters) => Row(
+              children: letters.map(
+                (letter) => Expanded(
                   child: Container(
-                    margin: const EdgeInsets.all(2),
-                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    margin: const EdgeInsets.all(3),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
-                      color: palette[selectedColor].withOpacity(.3),
-                      borderRadius: 
+                      color: selectedColor,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      letter,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ),
+              ).toList(),
+            ),
+          ),
+          const SizedBox(height: 5),
+          Container(
+            height: 38,
+            decoration: BoxDecoration(
+              color: selectedColor.withValues(alpha: 0.25),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: const Center(child: Text('مسافة')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _themePreview() {
+    return Container(
+      height: 170,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: selectedColor.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        children: [
+          const Text('معاينة الثيم'),
+          const Spacer(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _previewIcon(Icons.phone_android),
+              _previewIcon(Icons.camera_alt),
+              _previewIcon(Icons.music_note),
+              _previewIcon(Icons.settings),
+            ],
+          ),
+          const Spacer(),
+          const Text('تصميمك الخاص'),
+        ],
+      ),
+    );
+  }
+
+  Widget _previewIcon(IconData icon) {
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        color: selectedColor,
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Icon(icon, color: Colors.white),
+    );
+  }
+
+  Widget _soundPreview() {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: selectedColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        children: [
+          const Text('مستوى الصوت'),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Icon(Icons.volume_down, color: selectedColor),
+              Expanded(
+                child: Slider(
+                  value: intensity,
+                  activeColor: selectedColor,
+                  onChanged: (value) {
+                    setState(() => intensity = value);
+                  },
+                ),
+              ),
+              Icon(Icons.volume_up, color: selectedColor),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _clockPreview() {
+    return Container(
+      height: 170,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: selectedColor.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            '10:25',
+            style: TextStyle(
+              color: selectedColor,
+              fontSize: 48,
+              fontWeight: FontWeight.w300,
+            ),
+          ),
+          const Text('الثلاثاء • 9 ديسمبر'),
+        ],
+      ),
+    );
+  }
+
+  Widget _lockPreview() {
+    return Container(
+      height: 210,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: selectedColor.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.cloud, size: 35),
+          const SizedBox(height: 10),
+          
