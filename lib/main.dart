@@ -5,11 +5,10 @@ void main() {
   runApp(const HyperLockApp());
 }
 
-const Color bg = Color(0xFF101114);
-const Color panel = Color(0xFF24262D);
-const Color panel2 = Color(0xFF30333B);
-const Color accent = Color(0xFFB66CFF);
-const Color cyan = Color(0xFF65D9F5);
+const Color bg = Color(0xFF090A10);
+const Color panel = Color(0xFF191B27);
+const Color panel2 = Color(0xFF242738);
+const Color accent = Color(0xFFFF4FA3);
 
 class HyperLockApp extends StatelessWidget {
   const HyperLockApp({super.key});
@@ -17,14 +16,13 @@ class HyperLockApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Hyper Lock',
       debugShowCheckedModeBanner: false,
+      title: 'Hyper Lock',
       theme: ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: bg,
         colorScheme: const ColorScheme.dark(
           primary: accent,
-          secondary: cyan,
           surface: panel,
         ),
         useMaterial3: true,
@@ -39,10 +37,8 @@ class Module {
   final String description;
   final IconData icon;
   final Color color;
-  final String id;
 
   const Module(
-    this.id,
     this.name,
     this.description,
     this.icon,
@@ -51,30 +47,20 @@ class Module {
 }
 
 const List<Module> modules = [
-  Module('keys', 'Keys Cafe', 'Keyboard design and typing tools',
-      Icons.keyboard_rounded, Color(0xFFB66CFF)),
-  Module('theme', 'Theme Park', 'Create your own themes',
-      Icons.palette_rounded, Color(0xFFFF759E)),
-  Module('wonderland', 'Wonderland', 'Wallpapers and motion effects',
-      Icons.wallpaper_rounded, Color(0xFF55BDEB)),
-  Module('sound', 'Sound Assistant', 'Customize sound and volume',
-      Icons.volume_up_rounded, Color(0xFFFFA45B)),
-  Module('lock', 'Lock Screen', 'Clock, wallpaper and shortcuts',
-      Icons.lock_outline_rounded, Color(0xFF70C9A8)),
-  Module('quick', 'Quick Settings', 'Customize control center',
-      Icons.tune_rounded, Color(0xFF66A7FF)),
-  Module('status', 'Status Bar', 'Customize status bar information',
-      Icons.signal_cellular_alt_rounded, Color(0xFFE5B85C)),
-  Module('home', 'Home Up', 'Home screen and app drawer',
-      Icons.home_rounded, Color(0xFFAA94F5)),
-  Module('nav', 'Navigation', 'Navigation buttons and gestures',
-      Icons.smartphone_rounded, Color(0xFF72C8D0)),
-  Module('notify', 'Notifications', 'Notification appearance and controls',
-      Icons.notifications_active_outlined, Color(0xFFF18A9A)),
-  Module('battery', 'Battery Guardian', 'Battery and power information',
-      Icons.battery_charging_full_rounded, Color(0xFF8FCB77)),
-  Module('apps', 'App Manager', 'Manage app appearance and shortcuts',
-      Icons.apps_rounded, Color(0xFFB4A0F0)),
+  Module('Theme Park', 'Create your own themes', Icons.palette, Color(0xFFE85C9C)),
+  Module('Sound Assistant', 'Customize sound and volume', Icons.volume_up, Color(0xFF8B7CFF)),
+  Module('Wonderland', 'Create moving wallpapers', Icons.wallpaper, Color(0xFF4CA9FF)),
+  Module('Lock Screen', 'Customize your lock screen', Icons.lock, Color(0xFFFFA45B)),
+  Module('Keys Cafe', 'Customize your keyboard', Icons.keyboard, Color(0xFF55C9B5)),
+  Module('Clock Face', 'Clock styles and designs', Icons.access_time, Color(0xFFB58AFF)),
+  Module('Home Up', 'Customize your home screen', Icons.home, Color(0xFF69B5F5)),
+  Module('Quick Panel', 'Customize quick settings', Icons.tune, Color(0xFFFFBD59)),
+  Module('Notifications', 'Manage notification appearance', Icons.notifications, Color(0xFFEA7E86)),
+  Module('Navigation', 'Customize navigation controls', Icons.navigation, Color(0xFF6CC7D8)),
+  Module('One Hand Operation', 'Gesture shortcuts', Icons.swipe, Color(0xFF9C91E8)),
+  Module('Battery Guardian', 'Battery information and tools', Icons.battery_charging_full, Color(0xFF78C98C)),
+  Module('Thermal Guardian', 'Device temperature information', Icons.thermostat, Color(0xFFFF946C)),
+  Module('App Manager', 'Manage your applications', Icons.apps, Color(0xFF7EACF5)),
 ];
 
 class HomePage extends StatefulWidget {
@@ -86,39 +72,27 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int selectedTab = 0;
-  String search = '';
 
   @override
   Widget build(BuildContext context) {
-    final shown = modules.where((m) {
-      final matches = m.name.toLowerCase().contains(search.toLowerCase());
-      final performance = m.id == 'battery' || m.id == 'apps';
-      return matches && (selectedTab == 0 ? !performance : performance);
-    }).toList();
+    final shown = selectedTab == 0
+        ? modules
+        : modules.where((m) =>
+            m.name == 'Battery Guardian' ||
+            m.name == 'Thermal Guardian' ||
+            m.name == 'App Manager' ||
+            m.name == 'Sound Assistant').toList();
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: bg,
-        titleSpacing: 20,
-        title: const Row(
-          children: [
-            Icon(Icons.blur_on_rounded, color: accent, size: 30),
-            SizedBox(width: 10),
-            Text('Hyper Lock',
-                style: TextStyle(fontWeight: FontWeight.bold)),
-          ],
+        title: const Text(
+          'Hyper Lock',
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
-            onPressed: () {
-              showAboutDialog(
-                context: context,
-                applicationName: 'Hyper Lock',
-                applicationVersion: '1.0.0',
-                applicationLegalese:
-                    'Customization tools for Xiaomi, Redmi and POCO.',
-              );
-            },
+            onPressed: () {},
             icon: const Icon(Icons.more_vert),
           ),
         ],
@@ -126,112 +100,56 @@ class _HomePageState extends State<HomePage> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
-            child: TextField(
-              onChanged: (v) => setState(() => search = v),
-              decoration: InputDecoration(
-                hintText: 'Search modules',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: panel,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: Row(
               children: [
                 Expanded(
-                  child: tabButton('Modules', 0, Icons.dashboard_rounded),
+                  child: _tabButton('Modules', 0),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: tabButton(
-                      'Performance', 1, Icons.battery_charging_full),
+                  child: _tabButton('Performance', 1),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
           Expanded(
-            child: shown.isEmpty
-                ? const Center(child: Text('No modules found'))
-                : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                    itemCount: shown.length,
-                    itemBuilder: (context, index) {
-                      final module = shown[index];
-                      return ModuleCard(
-                        module: module,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  ModulePage(module: module),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: panel,
-        indicatorColor: accent.withValues(alpha: 0.25),
-        selectedIndex: selectedTab,
-        onDestinationSelected: (v) {
-          setState(() {
-            selectedTab = v;
-            search = '';
-          });
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard),
-            label: 'Modules',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.battery_charging_full_outlined),
-            selectedIcon: Icon(Icons.battery_charging_full),
-            label: 'Performance',
+            child: ListView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+              itemCount: shown.length,
+              itemBuilder: (context, index) {
+                final module = shown[index];
+                return ModuleCard(
+                  module: module,
+                  onTap: () => openModule(context, module),
+                );
+              },
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget tabButton(String title, int index, IconData icon) {
+  Widget _tabButton(String title, int index) {
     final active = selectedTab == index;
+
     return InkWell(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(14),
       onTap: () => setState(() => selectedTab = index),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: active ? accent.withValues(alpha: 0.2) : panel,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: active ? accent : Colors.transparent,
-          ),
+          color: active ? accent : panel,
+          borderRadius: BorderRadius.circular(14),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 19, color: active ? accent : Colors.white70),
-            const SizedBox(width: 7),
-            Text(title,
-                style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: active ? accent : Colors.white70)),
-          ],
+        child: Text(
+          title,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: active ? Colors.white : Colors.white70,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );
@@ -254,384 +172,495 @@ class ModuleCard extends StatelessWidget {
       color: panel,
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: Row(
-            children: [
-              Container(
-                width: 54,
-                height: 54,
-                decoration: BoxDecoration(
-                  color: module.color.withValues(alpha: 0.17),
-                  borderRadius: BorderRadius.circular(17),
-                ),
-                child: Icon(module.icon, color: module.color, size: 29),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(module.name,
-                        style: const TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 5),
-                    Text(module.description,
-                        style: const TextStyle(
-                            color: Colors.white60, fontSize: 12)),
-                  ],
-                ),
-              ),
-              const Icon(Icons.arrow_forward_ios_rounded,
-                  size: 17, color: Colors.white54),
-            ],
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 9,
+        ),
+        leading: Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+            color: module.color.withAlpha(35),
+            borderRadius: BorderRadius.circular(15),
+          ),
+          child: Icon(module.icon, color: module.color, size: 27),
+        ),
+        title: Text(
+          module.name,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 5),
+          child: Text(
+            module.description,
+            style: const TextStyle(color: Colors.white60, fontSize: 12),
           ),
         ),
+        trailing: const Icon(Icons.chevron_right, color: Colors.white70),
+        onTap: onTap,
       ),
     );
   }
 }
 
-class ModulePage extends StatelessWidget {
-  final Module module;
+void openModule(BuildContext context, Module module) {
+  Widget page;
 
-  const ModulePage({super.key, required this.module});
+  switch (module.name) {
+    case 'Theme Park':
+      page = const ThemeParkPage();
+      break;
+    case 'Sound Assistant':
+      page = const SoundAssistantPage();
+      break;
+    case 'Wonderland':
+      page = const WonderlandPage();
+      break;
+    default:
+      page = GenericModulePage(module: module);
+  }
+
+  Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => page),
+  );
+}
+
+class ThemeParkPage extends StatefulWidget {
+  const ThemeParkPage({super.key});
+
+  @override
+  State<ThemeParkPage> createState() => _ThemeParkPageState();
+}
+
+class _ThemeParkPageState extends State<ThemeParkPage> {
+  final List<String> tabs = [
+    'Theme',
+    'Keyboard',
+    'Quick Panel',
+    'Icon',
+    'Volume Panel',
+  ];
+
+  final List<Color> colors = [
+    const Color(0xFFE5DDEB),
+    const Color(0xFF6D536C),
+    const Color(0xFFF2A6C5),
+    const Color(0xFFFF9C83),
+    const Color(0xFF8F3E68),
+    const Color(0xFF263A63),
+    const Color(0xFF477E75),
+    const Color(0xFFDAAD5D),
+  ];
+
+  int selectedTab = 0;
+  int selectedColor = 0;
+  final List<String> savedThemes = [];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(module.name,
-            style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text('Theme Park'),
         backgroundColor: bg,
       ),
-      body: switch (module.id) {
-        'keys' => const KeysCafePage(),
-        'theme' => const ThemeParkPage(),
-        'wonderland' => const WonderlandPage(),
-        'sound' => const SoundAssistantPage(),
-        'lock' => const GeneralModulePage(
-            title: 'Lock Screen',
-            items: [
-              'Clock style',
-              'Clock font',
-              'Clock color',
-              'Show date',
-              'Wallpaper settings',
-              'Notification appearance',
-              'Lock screen shortcuts',
-              'Fingerprint animation preview',
-            ],
-          ),
-        'quick' => const GeneralModulePage(
-            title: 'Quick Settings',
-            items: [
-              'Control center style',
-              'Quick setting tiles',
-              'Tile colors',
-              'Tile shape',
-              'Brightness slider style',
-              'Media player appearance',
-              'Panel background',
-            ],
-          ),
-        'status' => const GeneralModulePage(
-            title: 'Status Bar',
-            items: [
-              'Show battery percentage',
-              'Network speed',
-              'Show clock',
-              'Clock position',
-              'Battery icon style',
-              'Signal icon preview',
-            ],
-          ),
-        'home' => const GeneralModulePage(
-            title: 'Home Up',
-            items: [
-              'Home screen grid',
-              'App drawer layout',
-              'Icon size',
-              'Folder style',
-              'Home screen transition',
-              'App name visibility',
-              'Desktop layout preview',
-            ],
-          ),
-        'nav' => const GeneralModulePage(
-            title: 'Navigation',
-            items: [
-              'Gesture navigation',
-              'Navigation bar style',
-              'Back gesture sensitivity',
-              'Gesture hint visibility',
-              'Button layout preview',
-            ],
-          ),
-        'notify' => const GeneralModulePage(
-            title: 'Notifications',
-            items: [
-              'Notification style',
-              'Notification background',
-              'App notification list',
-              'Popup appearance',
-              'Notification history shortcut',
-              'Lock screen notifications',
-            ],
-          ),
-        'battery' => const GeneralModulePage(
-            title: 'Battery Guardian',
-            items: [
-              'Battery information',
-              'Power saving tips',
-              'App battery usage',
-              'Background app list',
-              'Battery health information',
-            ],
-          ),
-        _ => const GeneralModulePage(
-            title: 'App Manager',
-            items: [
-              'App list',
-              'App shortcuts',
-              'App icon preview',
-              'App information',
-              'Default app settings',
-            ],
-          ),
-      },
-    );
-  }
-}
-
-class SectionCard extends StatelessWidget {
-  final String title;
-  final Widget child;
-
-  const SectionCard({
-    super.key,
-    required this.title,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: panel,
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      body: Column(
         children: [
-          Text(title,
-              style: const TextStyle(
-                  fontSize: 17, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 15),
-          child,
+          SizedBox(
+            height: 54,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              itemCount: tabs.length,
+              itemBuilder: (context, index) {
+                final active = selectedTab == index;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(tabs[index]),
+                    selected: active,
+                    selectedColor: accent,
+                    backgroundColor: panel,
+                    onSelected: (_) {
+                      setState(() => selectedTab = index);
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Text(
+                  '${tabs[selectedTab]} designs',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                if (selectedTab == 0) _themeGallery(),
+                if (selectedTab == 1) _keyboardGallery(),
+                if (selectedTab == 2) _quickPanelGallery(),
+                if (selectedTab == 3) _iconGallery(),
+                if (selectedTab == 4) _volumeGallery(),
+                const SizedBox(height: 24),
+                const Text(
+                  'Choose your colors',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: List.generate(colors.length, (index) {
+                    return GestureDetector(
+                      onTap: () => setState(() => selectedColor = index),
+                      child: Container(
+                        width: 43,
+                        height: 43,
+                        decoration: BoxDecoration(
+                          color: colors[index],
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: selectedColor == index
+                                ? Colors.white
+                                : Colors.transparent,
+                            width: 3,
+                          ),
+                        ),
+                        child: selectedColor == index
+                            ? const Icon(Icons.check, color: Colors.black)
+                            : null,
+                      ),
+                    );
+                  }),
+                ),
+                const SizedBox(height: 22),
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: accent,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                  ),
+                  onPressed: _createTheme,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Create new design'),
+                ),
+                const SizedBox(height: 20),
+                if (savedThemes.isNotEmpty) ...[
+                  const Text(
+                    'My designs',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  ...savedThemes.map(
+                    (name) => ListTile(
+                      leading: const Icon(Icons.palette, color: accent),
+                      title: Text(name),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () {
+                          setState(() => savedThemes.remove(name));
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
-}
 
-class SettingRow extends StatefulWidget {
-  final String title;
-  final String? subtitle;
-  final bool initialValue;
-  final bool showSwitch;
-
-  const SettingRow({
-    super.key,
-    required this.title,
-    this.subtitle,
-    this.initialValue = false,
-    this.showSwitch = true,
-  });
-
-  @override
-  State<SettingRow> createState() => _SettingRowState();
-}
-
-class _SettingRowState extends State<SettingRow> {
-  late bool value;
-
-  @override
-  void initState() {
-    super.initState();
-    value = widget.initialValue;
+  Widget _themeGallery() {
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisSpacing: 12,
+      mainAxisSpacing: 12,
+      childAspectRatio: 0.78,
+      children: List.generate(6, (index) {
+        return _designCard(
+          'Theme ${index + 1}',
+          colors[index % colors.length],
+          Icons.phone_android,
+        );
+      }),
+    );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _keyboardGallery() {
     return Column(
       children: [
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          value: value,
-          onChanged: widget.showSwitch
-              ? (v) => setState(() => value = v)
-              : null,
-          title: Text(widget.title,
-              style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: widget.subtitle == null
-              ? null
-              : Text(widget.subtitle!,
-                  style: const TextStyle(
-                      color: Colors.white60, fontSize: 12)),
-        ),
-        const Divider(color: Colors.white12, height: 12),
+        _keyboardPreview(),
+        const SizedBox(height: 14),
+        _optionTile('Keyboard background', 'Choose a keyboard background'),
+        _optionTile('Key shape', 'Rounded, square and custom keys'),
+        _optionTile('Key color', 'Change the color of each key'),
+        _optionTile('Key sound', 'Preview keyboard sound settings'),
+        _optionTile('Stickers', 'Customize keyboard stickers'),
       ],
+    );
+  }
+
+  Widget _keyboardPreview() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors[selectedColor],
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        children: [
+          const Text(
+            'Keyboard Preview',
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 12),
+          for (final row in ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 7),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: row.split('').map((letter) {
+                  return Expanded(
+                    child: Container(
+                      margin: const EdgeInsets.all(2),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        letter,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _quickPanelGallery() {
+    return Column(
+      children: [
+        _quickPanelPreview(),
+        _optionTile('Brightness style', 'Customize brightness slider'),
+        _optionTile('Quick settings buttons', 'Change button appearance'),
+        _optionTile('Panel background', 'Select panel background color'),
+      ],
+    );
+  }
+
+  Widget _quickPanelPreview() {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: colors[selectedColor],
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: List.generate(
+              4,
+              (index) => Expanded(
+                child: Container(
+                  margin: const EdgeInsets.all(4),
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withAlpha(45),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Icon(Icons.wifi, color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (int i = 0; i < 2; i++)
+            Container(
+              height: 15,
+              margin: const EdgeInsets.only(bottom: 9),
+              decoration: BoxDecoration(
+                color: Colors.white.withAlpha(170),
+                borderRadius: BorderRadius.circular(20),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _iconGallery() {
+    final icons = [
+      Icons.phone,
+      Icons.camera_alt,
+      Icons.message,
+      Icons.settings,
+      Icons.music_note,
+      Icons.photo,
+      Icons.language,
+      Icons.favorite,
+    ];
+
+    return GridView.count(
+      crossAxisCount: 4,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      children: icons.map((icon) {
+        return Container(
+          margin: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            color: colors[selectedColor],
+            borderRadius: BorderRadius.circular(15),
+          ),
+          child: Icon(icon, color: Colors.white, size: 27),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _volumeGallery() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: colors[selectedColor],
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        children: [
+          const Text(
+            'Volume Panel Preview',
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 18),
+          for (int i = 0; i < 3; i++)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: LinearProgressIndicator(
+                value: 0.65,
+                minHeight: 12,
+                backgroundColor: Colors.black26,
+                color: Colors.white,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _designCard(String title, Color color, IconData icon) {
+    return Container(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 55, color: Colors.white),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Icon(Icons.check_circle_outline, color: Colors.white),
+        ],
+      ),
+    );
+  }
+
+  Widget _optionTile(String title, String subtitle) {
+    return Card(
+      color: panel,
+      margin: const EdgeInsets.only(top: 10),
+      child: ListTile(
+        title: Text(title),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('$title preview')),
+          );
+        },
+      ),
+    );
+  }
+
+  void _createTheme() {
+    setState(() {
+      savedThemes.add('My Design ${savedThemes.length + 1}');
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Design created successfully')),
     );
   }
 }
 
-class KeysCafePage extends StatefulWidget {
-  const KeysCafePage({super.key});
+class SoundAssistantPage extends StatefulWidget {
+  const SoundAssistantPage({super.key});
 
   @override
-  State<KeysCafePage> createState() => _KeysCafePageState();
+  State<SoundAssistantPage> createState() => _SoundAssistantPageState();
 }
 
-class _KeysCafePageState extends State<KeysCafePage> {
-  int tab = 0;
-  int selected = 0;
-
-  final List<Color> colors = [
-    const Color(0xFFFFE6E9),
-    const Color(0xFF388CEB),
-    const Color(0xFFFFE6B8),
-    const Color(0xFF171717),
-    const Color(0xFFD8F2F0),
-    const Color(0xFFE8D9FF),
-  ];
+class _SoundAssistantPageState extends State<SoundAssistantPage> {
+  bool mediaVolume = true;
+  bool mediaMute = false;
+  bool multiSound = false;
+  bool musicKeys = false;
+  bool favoriteApp = false;
+  bool maintainVolume = false;
+  bool concertHall = false;
+  bool voiceChanger = false;
+  double volumeStep = 7;
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        const Text('Customize your keyboard and gestures.',
-            style: TextStyle(color: Colors.white60)),
-        const SizedBox(height: 18),
-        SectionCard(
-          title: "Today's Input",
-          child: const Row(
-            children: [
-              Expanded(child: Metric(value: '18 w/m', label: 'Typing Speed')),
-              Expanded(child: Metric(value: '34 words', label: 'Input Word')),
-            ],
-          ),
-        ),
-        SectionCard(
-          title: 'Typo Analyze',
-          child: Row(
-            children: [
-              Expanded(child: keyboardPreview(colors[selected])),
-              const SizedBox(width: 15),
-              const Column(
-                children: [
-                  Icon(Icons.keyboard_alt_rounded,
-                      color: Colors.redAccent, size: 35),
-                  Text('Type', style: TextStyle(color: Colors.redAccent)),
-                  SizedBox(height: 16),
-                  Icon(Icons.looks_3_rounded,
-                      color: accent, size: 35),
-                  Text('Expected', style: TextStyle(color: accent)),
-                ],
-              ),
-            ],
-          ),
-        ),
-        SectionCard(
-          title: 'Keyboard',
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  tabButton('Design', 0),
-                  tabButton('Make', 1),
-                  tabButton('Gesture', 2),
-                ],
-              ),
-              const SizedBox(height: 15),
-              if (tab == 0) ...[
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text('Recommend',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
-                ),
-                const SizedBox(height: 12),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: colors.length,
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 14,
-                    crossAxisSpacing: 14,
-                    childAspectRatio: 1.25,
-                  ),
-                  itemBuilder: (context, i) {
-                    return InkWell(
-                      onTap: () => setState(() => selected = i),
-                      child: Column(
-                        children: [
-                          Expanded(child: keyboardPreview(colors[i])),
-                          const SizedBox(height: 5),
-                          Text([
-                            'Strawberry Milk',
-                            'Super Coin',
-                            'Luxury Cream',
-                            'Black and White',
-                            'White Puppy',
-                            'Simple Purple'
-                          ][i]),
-                          if (selected == i)
-                            const Icon(Icons.check_circle,
-                                color: accent, size: 18),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ] else if (tab == 1) ...[
-                const Text('Make your own keyboard',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 10),
-                keyboardPreview(colors[selected]),
-                const SizedBox(height: 12),
-                const SettingRow(
-                    title: 'Customize key colors', initialValue: true),
-                const SettingRow(title: 'Customize key shapes'),
-                const SettingRow(title: 'Add key effects'),
-                const SettingRow(title: 'Save keyboard design'),
-              ] else ...[
-                const SettingRow(title: 'Swipe typing', initialValue: true),
-                const SettingRow(title: 'Long press gestures'),
-                const SettingRow(title: 'Keyboard vibration'),
-                const SettingRow(title: 'Sound on key press'),
-              ],
-            ],
-          ),
-        ),
-        SectionCard(
-          title: 'Fun',
-          child: Column(
-            children: [
-              featureTile(
-                  Icons.sticky_note_2_rounded,
-                  'Make my own sticker',
-                  'Create and edit your own stickers.'),
-              const SizedBox(height: 15),
-              featureTile(
-                  Icons.emoji_events_rounded,
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Sound Assistant'),
+        backgroundColor: bg,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _sectionTitle('Volume panel settings'),
+          _group([
+            _navigationTile(
+              'Make your own volume panel',
+              'Change app volume slider and floating button.',
+            ),
+            _navigationTile(
+              'Make your own volume panel colors',
+              'Change lighting effect, shape and color.',
+            ),
+          ]),
+          _sectionTitle('Sound settings'),
+          _group([
+            _navigationTile(
+              'Individual applications volume',
+              'Control the volume of each app.',
+            ),
+            
