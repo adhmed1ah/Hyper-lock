@@ -5,10 +5,10 @@ void main() {
   runApp(const HyperLockApp());
 }
 
-const Color bg = Color(0xFF090A10);
-const Color panel = Color(0xFF191B27);
-const Color panel2 = Color(0xFF242738);
-const Color accent = Color(0xFFFF4FA3);
+const Color backgroundColor = Color(0xFF08090D);
+const Color panelColor = Color(0xFF191B24);
+const Color accentColor = Color(0xFFFF4DAB);
+const Color blueColor = Color(0xFF28C8F5);
 
 class HyperLockApp extends StatelessWidget {
   const HyperLockApp({super.key});
@@ -20,10 +20,10 @@ class HyperLockApp extends StatelessWidget {
       title: 'Hyper Lock',
       theme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: bg,
+        scaffoldBackgroundColor: backgroundColor,
         colorScheme: const ColorScheme.dark(
-          primary: accent,
-          surface: panel,
+          primary: accentColor,
+          surface: panelColor,
         ),
         useMaterial3: true,
       ),
@@ -32,202 +32,152 @@ class HyperLockApp extends StatelessWidget {
   }
 }
 
-class Module {
-  final String name;
-  final String description;
-  final IconData icon;
-  final Color color;
-
-  const Module(
-    this.name,
-    this.description,
-    this.icon,
-    this.color,
-  );
-}
-
-const List<Module> modules = [
-  Module('Theme Park', 'Create your own themes', Icons.palette, Color(0xFFE85C9C)),
-  Module('Sound Assistant', 'Customize sound and volume', Icons.volume_up, Color(0xFF8B7CFF)),
-  Module('Wonderland', 'Create moving wallpapers', Icons.wallpaper, Color(0xFF4CA9FF)),
-  Module('Lock Screen', 'Customize your lock screen', Icons.lock, Color(0xFFFFA45B)),
-  Module('Keys Cafe', 'Customize your keyboard', Icons.keyboard, Color(0xFF55C9B5)),
-  Module('Clock Face', 'Clock styles and designs', Icons.access_time, Color(0xFFB58AFF)),
-  Module('Home Up', 'Customize your home screen', Icons.home, Color(0xFF69B5F5)),
-  Module('Quick Panel', 'Customize quick settings', Icons.tune, Color(0xFFFFBD59)),
-  Module('Notifications', 'Manage notification appearance', Icons.notifications, Color(0xFFEA7E86)),
-  Module('Navigation', 'Customize navigation controls', Icons.navigation, Color(0xFF6CC7D8)),
-  Module('One Hand Operation', 'Gesture shortcuts', Icons.swipe, Color(0xFF9C91E8)),
-  Module('Battery Guardian', 'Battery information and tools', Icons.battery_charging_full, Color(0xFF78C98C)),
-  Module('Thermal Guardian', 'Device temperature information', Icons.thermostat, Color(0xFFFF946C)),
-  Module('App Manager', 'Manage your applications', Icons.apps, Color(0xFF7EACF5)),
-];
-
-class HomePage extends StatefulWidget {
+class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  int selectedTab = 0;
-
-  @override
   Widget build(BuildContext context) {
-    final shown = selectedTab == 0
-        ? modules
-        : modules.where((m) =>
-            m.name == 'Battery Guardian' ||
-            m.name == 'Thermal Guardian' ||
-            m.name == 'App Manager' ||
-            m.name == 'Sound Assistant').toList();
+    final modules = [
+      {
+        'name': 'Theme Park',
+        'description': 'Create your own themes',
+        'icon': Icons.palette,
+        'color': const Color(0xFFFF4DAB),
+        'page': 0,
+      },
+      {
+        'name': 'Sound Assistant',
+        'description': 'Customize sound settings',
+        'icon': Icons.volume_up,
+        'color': const Color(0xFF38BDF8),
+        'page': 1,
+      },
+      {
+        'name': 'Wonderland',
+        'description': 'Create moving wallpapers',
+        'icon': Icons.wallpaper,
+        'color': const Color(0xFFAB83FF),
+        'page': 2,
+      },
+    ];
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: bg,
         title: const Text(
           'Hyper Lock',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.more_vert),
-          ),
-        ],
+        backgroundColor: backgroundColor,
       ),
-      body: Column(
+      body: ListView(
+        padding: const EdgeInsets.all(16),
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _tabButton('Modules', 0),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _tabButton('Performance', 1),
-                ),
-              ],
+          const Text(
+            'Customization Modules',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
             ),
           ),
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-              itemCount: shown.length,
-              itemBuilder: (context, index) {
-                final module = shown[index];
-                return ModuleCard(
-                  module: module,
-                  onTap: () => openModule(context, module),
+          const SizedBox(height: 8),
+          const Text(
+            'Customize your Xiaomi, Redmi and POCO device.',
+            style: TextStyle(color: Colors.white60),
+          ),
+          const SizedBox(height: 20),
+          for (final module in modules)
+            ModuleCard(
+              name: module['name'] as String,
+              description: module['description'] as String,
+              icon: module['icon'] as IconData,
+              color: module['color'] as Color,
+              onTap: () {
+                final page = module['page'] as int;
+                Widget destination;
+
+                if (page == 0) {
+                  destination = const ThemeParkPage();
+                } else if (page == 1) {
+                  destination = const SoundAssistantPage();
+                } else {
+                  destination = const WonderlandPage();
+                }
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => destination,
+                  ),
                 );
               },
             ),
+          const SizedBox(height: 20),
+          const Center(
+            child: Text(
+              'Hyper Lock  •  Version 1.0',
+              style: TextStyle(color: Colors.white38),
+            ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _tabButton(String title, int index) {
-    final active = selectedTab == index;
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: () => setState(() => selectedTab = index),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: active ? accent : panel,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Text(
-          title,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: active ? Colors.white : Colors.white70,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
       ),
     );
   }
 }
 
 class ModuleCard extends StatelessWidget {
-  final Module module;
+  final String name;
+  final String description;
+  final IconData icon;
+  final Color color;
   final VoidCallback onTap;
 
   const ModuleCard({
     super.key,
-    required this.module,
+    required this.name,
+    required this.description,
+    required this.icon,
+    required this.color,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: panel,
+      color: panelColor,
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-      ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 9,
-        ),
+        contentPadding: const EdgeInsets.all(14),
         leading: Container(
           width: 52,
           height: 52,
           decoration: BoxDecoration(
-            color: module.color.withAlpha(35),
-            borderRadius: BorderRadius.circular(15),
+            color: color.withOpacity(0.18),
+            borderRadius: BorderRadius.circular(16),
           ),
-          child: Icon(module.icon, color: module.color, size: 27),
+          child: Icon(icon, color: color, size: 28),
         ),
         title: Text(
-          module.name,
+          name,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 5),
           child: Text(
-            module.description,
-            style: const TextStyle(color: Colors.white60, fontSize: 12),
+            description,
+            style: const TextStyle(color: Colors.white60),
           ),
         ),
-        trailing: const Icon(Icons.chevron_right, color: Colors.white70),
+        trailing: const Icon(
+          Icons.arrow_forward_ios,
+          size: 17,
+        ),
         onTap: onTap,
       ),
     );
   }
 }
 
-void openModule(BuildContext context, Module module) {
-  Widget page;
-
-  switch (module.name) {
-    case 'Theme Park':
-      page = const ThemeParkPage();
-      break;
-    case 'Sound Assistant':
-      page = const SoundAssistantPage();
-      break;
-    case 'Wonderland':
-      page = const WonderlandPage();
-      break;
-    default:
-      page = GenericModulePage(module: module);
-  }
-
-  Navigator.push(
-    context,
-    MaterialPageRoute(builder: (_) => page),
-  );
-}
+// THEME PARK
 
 class ThemeParkPage extends StatefulWidget {
   const ThemeParkPage({super.key});
@@ -237,6 +187,17 @@ class ThemeParkPage extends StatefulWidget {
 }
 
 class _ThemeParkPageState extends State<ThemeParkPage> {
+  int selectedTab = 0;
+  int selectedTheme = 0;
+
+  final List<Color> themeColors = [
+    const Color(0xFFE6E9F0),
+    const Color(0xFF75566F),
+    const Color(0xFFFFB5D0),
+    const Color(0xFFFFA48D),
+    const Color(0xFF8E315E),
+  ];
+
   final List<String> tabs = [
     'Theme',
     'Keyboard',
@@ -245,47 +206,36 @@ class _ThemeParkPageState extends State<ThemeParkPage> {
     'Volume Panel',
   ];
 
-  final List<Color> colors = [
-    const Color(0xFFE5DDEB),
-    const Color(0xFF6D536C),
-    const Color(0xFFF2A6C5),
-    const Color(0xFFFF9C83),
-    const Color(0xFF8F3E68),
-    const Color(0xFF263A63),
-    const Color(0xFF477E75),
-    const Color(0xFFDAAD5D),
-  ];
-
-  int selectedTab = 0;
-  int selectedColor = 0;
-  final List<String> savedThemes = [];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Theme Park'),
-        backgroundColor: bg,
+        title: const Text(
+          'Theme Park',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: backgroundColor,
       ),
       body: Column(
         children: [
           SizedBox(
-            height: 54,
+            height: 55,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
               itemCount: tabs.length,
               itemBuilder: (context, index) {
                 final active = selectedTab == index;
                 return Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
                   child: ChoiceChip(
                     label: Text(tabs[index]),
                     selected: active,
-                    selectedColor: accent,
-                    backgroundColor: panel,
+                    selectedColor: accentColor,
                     onSelected: (_) {
-                      setState(() => selectedTab = index);
+                      setState(() {
+                        selectedTab = index;
+                      });
                     },
                   ),
                 );
@@ -293,330 +243,307 @@ class _ThemeParkPageState extends State<ThemeParkPage> {
             ),
           ),
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
+            child: selectedTab == 0
+                ? themeGallery()
+                : customizationPage(),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: accentColor,
+        foregroundColor: Colors.white,
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const ThemeEditorPage(),
+            ),
+          );
+        },
+        icon: const Icon(Icons.add),
+        label: const Text('Create new'),
+      ),
+    );
+  }
+
+  Widget themeGallery() {
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 15, 16, 100),
+      itemCount: themeColors.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 14,
+        mainAxisSpacing: 14,
+        childAspectRatio: 0.78,
+      ),
+      itemBuilder: (context, index) {
+        final color = themeColors[index];
+        final selected = selectedTheme == index;
+
+        return GestureDetector(
+          onTap: () {
+            setState(() {
+              selectedTheme = index;
+            });
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(22),
+              border: selected
+                  ? Border.all(color: Colors.white, width: 3)
+                  : null,
+            ),
+            child: Stack(
               children: [
-                Text(
-                  '${tabs[selectedTab]} designs',
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                Positioned(
+                  top: 20,
+                  left: 15,
+                  right: 15,
+                  child: Column(
+                    children: [
+                      _fakeSwitchRow(color),
+                      const SizedBox(height: 12),
+                      _fakeDots(color),
+                      const SizedBox(height: 12),
+                      _fakeSlider(color),
+                      const SizedBox(height: 12),
+                      _fakeSlider(color),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 14),
-                if (selectedTab == 0) _themeGallery(),
-                if (selectedTab == 1) _keyboardGallery(),
-                if (selectedTab == 2) _quickPanelGallery(),
-                if (selectedTab == 3) _iconGallery(),
-                if (selectedTab == 4) _volumeGallery(),
-                const SizedBox(height: 24),
-                const Text(
-                  'Choose your colors',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 14),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: List.generate(colors.length, (index) {
-                    return GestureDetector(
-                      onTap: () => setState(() => selectedColor = index),
-                      child: Container(
-                        width: 43,
-                        height: 43,
-                        decoration: BoxDecoration(
-                          color: colors[index],
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: selectedColor == index
-                                ? Colors.white
-                                : Colors.transparent,
-                            width: 3,
-                          ),
-                        ),
-                        child: selectedColor == index
-                            ? const Icon(Icons.check, color: Colors.black)
-                            : null,
-                      ),
-                    );
-                  }),
-                ),
-                const SizedBox(height: 22),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: accent,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                  ),
-                  onPressed: _createTheme,
-                  icon: const Icon(Icons.add),
-                  label: const Text('Create new design'),
-                ),
-                const SizedBox(height: 20),
-                if (savedThemes.isNotEmpty) ...[
-                  const Text(
-                    'My designs',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  ...savedThemes.map(
-                    (name) => ListTile(
-                      leading: const Icon(Icons.palette, color: accent),
-                      title: Text(name),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () {
-                          setState(() => savedThemes.remove(name));
-                        },
-                      ),
+                if (selected)
+                  const Center(
+                    child: Icon(
+                      Icons.check_circle,
+                      color: Colors.white,
+                      size: 45,
                     ),
                   ),
-                ],
+                Positioned(
+                  bottom: 12,
+                  left: 0,
+                  right: 0,
+                  child: Text(
+                    'Theme ${index + 1}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: color.computeLuminance() > 0.4
+                          ? Colors.black
+                          : Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
-        ],
+        );
+      },
+    );
+  }
+
+  Widget _fakeSwitchRow(Color color) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: List.generate(
+        3,
+        (index) => Container(
+          width: 48,
+          height: 17,
+          decoration: BoxDecoration(
+            color: Colors.black.withOpacity(0.18),
+            borderRadius: BorderRadius.circular(20),
+          ),
+        ),
       ),
     );
   }
 
-  Widget _themeGallery() {
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 12,
-      childAspectRatio: 0.78,
-      children: List.generate(6, (index) {
-        return _designCard(
-          'Theme ${index + 1}',
-          colors[index % colors.length],
-          Icons.phone_android,
-        );
-      }),
-    );
-  }
-
-  Widget _keyboardGallery() {
-    return Column(
-      children: [
-        _keyboardPreview(),
-        const SizedBox(height: 14),
-        _optionTile('Keyboard background', 'Choose a keyboard background'),
-        _optionTile('Key shape', 'Rounded, square and custom keys'),
-        _optionTile('Key color', 'Change the color of each key'),
-        _optionTile('Key sound', 'Preview keyboard sound settings'),
-        _optionTile('Stickers', 'Customize keyboard stickers'),
-      ],
-    );
-  }
-
-  Widget _keyboardPreview() {
+  Widget _fakeDots(Color color) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: colors[selectedColor],
-        borderRadius: BorderRadius.circular(18),
+        color: Colors.black.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(14),
       ),
-      child: Column(
-        children: [
-          const Text(
-            'Keyboard Preview',
-            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 12),
-          for (final row in ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'])
-            Padding(
-              padding: const EdgeInsets.only(bottom: 7),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: row.split('').map((letter) {
-                  return Expanded(
-                    child: Container(
-                      margin: const EdgeInsets.all(2),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        letter,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
+      child: Wrap(
+        alignment: WrapAlignment.spaceAround,
+        spacing: 13,
+        runSpacing: 12,
+        children: List.generate(
+          8,
+          (index) => Container(
+            width: 13,
+            height: 13,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
 
-  Widget _quickPanelGallery() {
-    return Column(
+  Widget _fakeSlider(Color color) {
+    return Container(
+      height: 15,
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(20),
+      ),
+    );
+  }
+
+  Widget customizationPage() {
+    final descriptions = [
+      [
+        'Choose a keyboard style',
+        'Customize keyboard colors',
+        'Keyboard background',
+        'Keyboard button shape',
+        'Keyboard sound preview',
+      ],
+      [
+        'Quick panel layout',
+        'Quick panel colors',
+        'Brightness slider style',
+        'Notification panel design',
+        'Quick settings preview',
+      ],
+      [
+        'Change application icons',
+        'Icon shape',
+        'Icon size preview',
+        'Icon background',
+        'Icon pack preview',
+      ],
+      [
+        'Volume panel design',
+        'Volume panel colors',
+        'Slider shape',
+        'Floating volume button',
+        'Volume panel preview',
+      ],
+    ];
+
+    final items = descriptions[selectedTab - 1];
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
       children: [
-        _quickPanelPreview(),
-        _optionTile('Brightness style', 'Customize brightness slider'),
-        _optionTile('Quick settings buttons', 'Change button appearance'),
-        _optionTile('Panel background', 'Select panel background color'),
+        const Text(
+          'Customize your design',
+          style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 18),
+        for (final item in items)
+          SettingTile(
+            title: item,
+            subtitle: 'Preview and customize this feature',
+            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+            onTap: () {
+              showPreviewDialog(context, item);
+            },
+          ),
       ],
     );
   }
+}
 
-  Widget _quickPanelPreview() {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: colors[selectedColor],
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
+class ThemeEditorPage extends StatefulWidget {
+  const ThemeEditorPage({super.key});
+
+  @override
+  State<ThemeEditorPage> createState() => _ThemeEditorPageState();
+}
+
+class _ThemeEditorPageState extends State<ThemeEditorPage> {
+  Color selectedColor = accentColor;
+
+  final List<Color> colors = [
+    Colors.pink,
+    Colors.blue,
+    Colors.purple,
+    Colors.green,
+    Colors.orange,
+    Colors.red,
+    Colors.black,
+    Colors.cyan,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Create Theme')),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
         children: [
-          Row(
-            children: List.generate(
-              4,
-              (index) => Expanded(
-                child: Container(
-                  margin: const EdgeInsets.all(4),
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Colors.black.withAlpha(45),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Icon(Icons.wifi, color: Colors.white),
-                ),
+          Container(
+            height: 260,
+            decoration: BoxDecoration(
+              color: selectedColor.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(25),
+              border: Border.all(color: selectedColor, width: 2),
+            ),
+            child: Center(
+              child: Icon(
+                Icons.palette,
+                color: selectedColor,
+                size: 90,
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          for (int i = 0; i < 2; i++)
-            Container(
-              height: 15,
-              margin: const EdgeInsets.only(bottom: 9),
-              decoration: BoxDecoration(
-                color: Colors.white.withAlpha(170),
-                borderRadius: BorderRadius.circular(20),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _iconGallery() {
-    final icons = [
-      Icons.phone,
-      Icons.camera_alt,
-      Icons.message,
-      Icons.settings,
-      Icons.music_note,
-      Icons.photo,
-      Icons.language,
-      Icons.favorite,
-    ];
-
-    return GridView.count(
-      crossAxisCount: 4,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      children: icons.map((icon) {
-        return Container(
-          margin: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            color: colors[selectedColor],
-            borderRadius: BorderRadius.circular(15),
-          ),
-          child: Icon(icon, color: Colors.white, size: 27),
-        );
-      }).toList(),
-    );
-  }
-
-  Widget _volumeGallery() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: colors[selectedColor],
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        children: [
+          const SizedBox(height: 25),
           const Text(
-            'Volume Panel Preview',
-            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+            'Choose your theme color',
+            style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 18),
-          for (int i = 0; i < 3; i++)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 12),
-              child: LinearProgressIndicator(
-                value: 0.65,
-                minHeight: 12,
-                backgroundColor: Colors.black26,
-                color: Colors.white,
-              ),
+          const SizedBox(height: 15),
+          Wrap(
+            spacing: 14,
+            runSpacing: 14,
+            children: colors.map((color) {
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    selectedColor = color;
+                  });
+                },
+                child: CircleAvatar(
+                  radius: 25,
+                  backgroundColor: color,
+                  child: selectedColor == color
+                      ? const Icon(Icons.check, color: Colors.white)
+                      : null,
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 30),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: accentColor,
+              minimumSize: const Size(double.infinity, 52),
             ),
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Theme preview created successfully'),
+                ),
+              );
+            },
+            icon: const Icon(Icons.save),
+            label: const Text('Save Theme Preview'),
+          ),
         ],
       ),
-    );
-  }
-
-  Widget _designCard(String title, Color color, IconData icon) {
-    return Container(
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 55, color: Colors.white),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Icon(Icons.check_circle_outline, color: Colors.white),
-        ],
-      ),
-    );
-  }
-
-  Widget _optionTile(String title, String subtitle) {
-    return Card(
-      color: panel,
-      margin: const EdgeInsets.only(top: 10),
-      child: ListTile(
-        title: Text(title),
-        subtitle: Text(subtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('$title preview')),
-          );
-        },
-      ),
-    );
-  }
-
-  void _createTheme() {
-    setState(() {
-      savedThemes.add('My Design ${savedThemes.length + 1}');
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Design created successfully')),
     );
   }
 }
+
+// SOUND ASSISTANT
 
 class SoundAssistantPage extends StatefulWidget {
   const SoundAssistantPage({super.key});
@@ -626,14 +553,15 @@ class SoundAssistantPage extends StatefulWidget {
 }
 
 class _SoundAssistantPageState extends State<SoundAssistantPage> {
-  bool mediaVolume = true;
+  bool mediaControl = true;
   bool mediaMute = false;
   bool multiSound = false;
   bool musicKeys = false;
   bool favoriteApp = false;
-  bool maintainVolume = false;
+  bool navigationVolume = false;
   bool concertHall = false;
   bool voiceChanger = false;
+  bool headphoneAlerts = false;
   double volumeStep = 7;
 
   @override
@@ -641,26 +569,127 @@ class _SoundAssistantPageState extends State<SoundAssistantPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Sound Assistant'),
-        backgroundColor: bg,
+        backgroundColor: backgroundColor,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _sectionTitle('Volume panel settings'),
-          _group([
-            _navigationTile(
-              'Make your own volume panel',
-              'Change app volume slider and floating button.',
+          const SectionTitle('Volume panel settings'),
+          SettingTile(
+            title: 'Make your own volume panel',
+            subtitle: 'Change the app volume slider and floating button.',
+            onTap: () => showPreviewDialog(context, 'Volume Panel'),
+          ),
+          SettingTile(
+            title: 'Make your own volume panel colors',
+            subtitle: 'Change the shape and color of the volume panel.',
+            onTap: () => showPreviewDialog(context, 'Volume Panel Colors'),
+          ),
+          const SectionTitle('Sound settings'),
+          SettingTile(
+            title: 'Individual applications volume',
+            subtitle: 'Control the volume of each app.',
+            onTap: () => showPreviewDialog(context, 'App Volume'),
+          ),
+          SwitchTile(
+            title: 'Control media volume',
+            subtitle: 'Control the media volume separately.',
+            value: mediaControl,
+            onChanged: (value) {
+              setState(() => mediaControl = value);
+            },
+          ),
+          SwitchTile(
+            title: 'Media manner mode',
+            subtitle: 'Mute media sound in silent or vibrate mode.',
+            value: mediaMute,
+            onChanged: (value) {
+              setState(() => mediaMute = value);
+            },
+          ),
+          Container(
+            padding: const EdgeInsets.all(16),
+            margin: const EdgeInsets.only(bottom: 9),
+            decoration: BoxDecoration(
+              color: panelColor,
+              borderRadius: BorderRadius.circular(18),
             ),
-            _navigationTile(
-              'Make your own volume panel colors',
-              'Change lighting effect, shape and color.',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Change step volume',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Select a step from 1 to 10.',
+                  style: TextStyle(color: Colors.white60),
+                ),
+                Slider(
+                  value: volumeStep,
+                  min: 1,
+                  max: 10,
+                  divisions: 9,
+                  activeColor: blueColor,
+                  label: volumeStep.round().toString(),
+                  onChanged: (value) {
+                    setState(() => volumeStep = value);
+                  },
+                ),
+                Text('Volume step: ${volumeStep.round()}'),
+              ],
             ),
-          ]),
-          _sectionTitle('Sound settings'),
-          _group([
-            _navigationTile(
-              'Individual applications volume',
-              'Control the volume of each app.',
-            ),
-            
+          ),
+          SwitchTile(
+            title: 'Multi sound',
+            subtitle: 'Allow selected apps to play sound together.',
+            value: multiSound,
+            onChanged: (value) {
+              setState(() => multiSound = value);
+            },
+          ),
+          const SectionTitle('Media key settings'),
+          SwitchTile(
+            title: 'Control music with Volume keys',
+            subtitle: 'Use volume keys to control music tracks.',
+            value: musicKeys,
+            onChanged: (value) {
+              setState(() => musicKeys = value);
+            },
+          ),
+          SwitchTile(
+            title: 'Favorite media app',
+            subtitle: 'Choose your favorite media application.',
+            value: favoriteApp,
+            onChanged: (value) {
+              setState(() => favoriteApp = value);
+            },
+          ),
+          const SectionTitle('Connected device settings'),
+          SettingTile(
+            title: 'Bluetooth metronome',
+            subtitle: 'Sync Bluetooth sound for videos.',
+            onTap: () => showPreviewDialog(context, 'Bluetooth Metronome'),
+          ),
+          SwitchTile(
+            title: 'Alerts through headphones',
+            subtitle: 'Play alerts through connected headphones.',
+            value: headphoneAlerts,
+            onChanged: (value) {
+              setState(() => headphoneAlerts = value);
+            },
+          ),
+          SwitchTile(
+            title: 'Maintain media volume while using navigation',
+            subtitle: 'Keep media volume while navigation is active.',
+            value: navigationVolume,
+            onChanged: (value) {
+              setState(() => navigationVolume = value);
+            },
+          ),
+          const SectionTitle('Effect settings'),
+          SettingTile(
+            title: 'Vibration pattern',
+            subtitle: 'Create a custom vibration pattern preview.',
+            onTap: () => sh
