@@ -1,12 +1,11 @@
-
 import 'package:flutter/material.dart';
 
-void main() {
-  runApp(const HyperLockApp());
-}
+void main() => runApp(const HyperLockApp());
 
-const Color backgroundColor = Color(0xFFF5F6F8);
-const Color primaryColor = Color(0xFF536DFE);
+const ink = Color(0xFF17191D);
+const muted = Color(0xFF777D86);
+const canvas = Color(0xFFF5F6F8);
+const line = Color(0xFFE9EBEF);
 
 class HyperLockApp extends StatelessWidget {
   const HyperLockApp({super.key});
@@ -14,19 +13,21 @@ class HyperLockApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
       title: 'Hyper Lock',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: primaryColor,
-          brightness: Brightness.light,
-        ),
-        scaffoldBackgroundColor: backgroundColor,
+        scaffoldBackgroundColor: canvas,
+        colorScheme: ColorScheme.fromSeed(seedColor: ink, brightness: Brightness.light),
         appBarTheme: const AppBarTheme(
-          backgroundColor: backgroundColor,
-          elevation: 0,
-          centerTitle: false,
+          backgroundColor: canvas, foregroundColor: ink, elevation: 0,
+          centerTitle: false, surfaceTintColor: Colors.transparent,
+        ),
+        switchTheme: SwitchThemeData(
+          thumbColor: WidgetStateProperty.resolveWith((s) =>
+            s.contains(WidgetState.selected) ? Colors.white : null),
+          trackColor: WidgetStateProperty.resolveWith((s) =>
+            s.contains(WidgetState.selected) ? ink : const Color(0xFFD9DCE1)),
         ),
       ),
       home: const HomePage(),
@@ -34,603 +35,398 @@ class HyperLockApp extends StatelessWidget {
   }
 }
 
-class HyperModule {
-  final String name;
-  final String description;
+class ModuleInfo {
+  final String name, subtitle, category;
   final IconData icon;
-  final Color color;
-  final List<String> features;
-
-  const HyperModule({
-    required this.name,
-    required this.description,
-    required this.icon,
-    required this.color,
-    required this.features,
-  });
+  final Color tint;
+  final List<SettingGroup> groups;
+  const ModuleInfo(this.name, this.subtitle, this.category, this.icon, this.tint, this.groups);
 }
 
-const List<HyperModule> modules = [
-  HyperModule(
-    name: 'Theme Park',
-    description: 'أنشئ مظهرك وألوانك الخاصة',
-    icon: Icons.palette_rounded,
-    color: Color(0xFFFF7043),
-    features: [
-      'اختيار ألوان المظهر',
-      'تخصيص خلفية الهاتف',
-      'معاينة الأيقونات',
-      'تصميم لوحة الإعدادات',
-      'حفظ تصميمك',
-    ],
-  ),
-  HyperModule(
-    name: 'Keys Cafe',
-    description: 'تخصيص لوحة المفاتيح',
-    icon: Icons.keyboard_rounded,
-    color: Color(0xFF26A69A),
-    features: [
-      'اختيار شكل لوحة المفاتيح',
-      'تغيير ألوان الأزرار',
-      'تخصيص شكل المفاتيح',
-      'معاينة لوحة المفاتيح',
-      'إعدادات الاهتزاز والصوت',
-    ],
-  ),
-  HyperModule(
-    name: 'Lock Screen',
-    description: 'تخصيص شاشة القفل',
-    icon: Icons.lock_clock_rounded,
-    color: Color(0xFF7E57C2),
-    features: [
-      'اختيار تصميم الساعة',
-      'تغيير خط الساعة',
-      'إظهار التاريخ',
-      'تخصيص الإشعارات',
-      'اختصارات شاشة القفل',
-    ],
-  ),
-  HyperModule(
-    name: 'Quick Panel',
-    description: 'تخصيص مركز التحكم',
-    icon: Icons.dashboard_customize_rounded,
-    color: Color(0xFF42A5F5),
-    features: [
-      'تغيير ألوان مركز التحكم',
-      'ترتيب أزرار الاختصارات',
-      'تخصيص شريط السطوع',
-      'معاينة مركز التحكم',
-      'تغيير شكل الأزرار',
-    ],
-  ),
-  HyperModule(
-    name: 'Icon Studio',
-    description: 'تخصيص أيقونات التطبيقات',
-    icon: Icons.apps_rounded,
-    color: Color(0xFFEC407A),
-    features: [
-      'اختيار شكل الأيقونات',
-      'تغيير حجم الأيقونات',
-      'تغيير خلفية الأيقونات',
-      'معاينة مجموعة الأيقونات',
-    ],
-  ),
-  HyperModule(
-    name: 'Volume Panel',
-    description: 'تخصيص لوحة الصوت',
-    icon: Icons.volume_up_rounded,
-    color: Color(0xFF5C6BC0),
-    features: [
-      'اختيار شكل شريط الصوت',
-      'تغيير ألوان لوحة الصوت',
-      'تخصيص أزرار الصوت',
-      'معاينة لوحة الصوت',
-    ],
-  ),
-  HyperModule(
-    name: 'Home Up',
-    description: 'تخصيص الشاشة الرئيسية',
-    icon: Icons.home_rounded,
-    color: Color(0xFF66BB6A),
-    features: [
-      'تغيير حجم شبكة التطبيقات',
-      'تخصيص المجلدات',
-      'تغيير شكل قائمة التطبيقات',
-      'معاينة الشاشة الرئيسية',
-    ],
-  ),
-  HyperModule(
-    name: 'Notification Studio',
-    description: 'تخصيص الإشعارات',
-    icon: Icons.notifications_active_rounded,
-    color: Color(0xFFFFA726),
-    features: [
-      'تخصيص شكل الإشعارات',
-      'اختيار ألوان الإشعارات',
-      'معاينة الإشعارات',
-      'إعدادات التنبيهات',
-    ],
-  ),
-  HyperModule(
-    name: 'Navigation',
-    description: 'تخصيص أزرار التنقل',
-    icon: Icons.smartphone_rounded,
-    color: Color(0xFF78909C),
-    features: [
-      'اختيار نمط التنقل',
-      'تخصيص شريط الإيماءات',
-      'معاينة أزرار التنقل',
-    ],
-  ),
-  HyperModule(
-    name: 'Sound Assistant',
-    description: 'إعدادات الصوت المتقدمة',
-    icon: Icons.graphic_eq_rounded,
-    color: Color(0xFFAB47BC),
-    features: [
-      'التحكم في صوت التطبيقات',
-      'تخصيص مستوى الصوت',
-      'إعدادات الوسائط',
-      'إعدادات سماعات Bluetooth',
-      'معاينة لوحة الصوت',
-    ],
-  ),
-  HyperModule(
-    name: 'Battery Guardian',
-    description: 'مراقبة البطارية',
-    icon: Icons.battery_charging_full_rounded,
-    color: Color(0xFF26A69A),
-    features: [
-      'عرض معلومات البطارية',
-      'متابعة استهلاك الطاقة',
-      'إعدادات توفير الطاقة',
-      'تنبيهات البطارية',
-    ],
-  ),
-  HyperModule(
-    name: 'App Manager',
-    description: 'إدارة التطبيقات',
-    icon: Icons.apps,
-    color: Color(0xFF8D6E63),
-    features: [
-      'عرض التطبيقات',
-      'معلومات التطبيقات',
-      'إدارة الإشعارات',
-      'إعدادات التطبيقات',
-    ],
-  ),
+class SettingGroup {
+  final String title;
+  final List<SettingItem> items;
+  const SettingGroup(this.title, this.items);
+}
+
+class SettingItem {
+  final String title, detail;
+  final IconData icon;
+  final bool isSwitch;
+  final bool initial;
+  const SettingItem(this.title, this.detail, this.icon,
+      {this.isSwitch = true, this.initial = false});
+}
+
+const modules = <ModuleInfo>[
+  ModuleInfo('Theme Park', 'Themes, colors and visual styles', 'Appearance', Icons.palette_outlined, Color(0xFFDB795D), [
+    SettingGroup('THEME DESIGN', [
+      SettingItem('Create a theme', 'Build a color style for your device', Icons.add_circle_outline, isSwitch: false),
+      SettingItem('Color palette', 'Preview your selected system colors', Icons.color_lens_outlined, isSwitch: false),
+      SettingItem('Dark mode preview', 'Preview dark surfaces inside Hyper Lock', Icons.dark_mode_outlined),
+    ]),
+    SettingGroup('CUSTOMIZATION', [
+      SettingItem('Icon style preview', 'Show a sample icon style', Icons.apps_outlined),
+      SettingItem('Quick panel preview', 'Show your selected colors in the preview', Icons.dashboard_customize_outlined),
+      SettingItem('Keyboard preview', 'Preview keyboard colors', Icons.keyboard_outlined),
+    ]),
+  ]),
+  ModuleInfo('Lock Screen', 'Clock and lock screen layout', 'Appearance', Icons.lock_clock_outlined, Color(0xFF7B78C8), [
+    SettingGroup('CLOCK', [
+      SettingItem('Show clock preview', 'Display a sample clock in this module', Icons.access_time),
+      SettingItem('Show date', 'Include the date in the preview', Icons.calendar_today_outlined),
+      SettingItem('Show weather placeholder', 'Preview a weather information area', Icons.cloud_outlined),
+    ]),
+    SettingGroup('LAYOUT', [
+      SettingItem('Notification preview', 'Show sample notification cards', Icons.notifications_none),
+      SettingItem('Shortcut preview', 'Show lock screen shortcut positions', Icons.shortcut),
+    ]),
+  ]),
+  ModuleInfo('Quick Panel', 'Control center layout and appearance', 'Appearance', Icons.grid_view_rounded, Color(0xFF4C91C8), [
+    SettingGroup('CONTROL CENTER', [
+      SettingItem('Wi-Fi tile preview', 'Show a sample Wi-Fi tile', Icons.wifi),
+      SettingItem('Bluetooth tile preview', 'Show a sample Bluetooth tile', Icons.bluetooth),
+      SettingItem('Brightness slider', 'Display a brightness preview', Icons.brightness_6),
+      SettingItem('Media card preview', 'Display a sample media card', Icons.music_note),
+    ]),
+    SettingGroup('STYLE', [
+      SettingItem('Rounded tile style', 'Use rounded tiles in the preview', Icons.rounded_corner),
+      SettingItem('Show tile labels', 'Show labels below preview icons', Icons.text_fields),
+    ]),
+  ]),
+  ModuleInfo('Icon Studio', 'App icon appearance preview', 'Appearance', Icons.apps_rounded, Color(0xFFB56B9A), [
+    SettingGroup('ICON LAYOUT', [
+      SettingItem('Rounded icon preview', 'Preview rounded app icons', Icons.rounded_corner),
+      SettingItem('Icon labels', 'Show app names in the sample grid', Icons.label_outline),
+      SettingItem('Large icon preview', 'Preview larger icons', Icons.zoom_in),
+    ]),
+    SettingGroup('ICON PACK', [
+      SettingItem('Choose icon pack', 'Open available preview styles', Icons.collections_outlined, isSwitch: false),
+    ]),
+  ]),
+  ModuleInfo('Volume Panel', 'Volume panel appearance', 'Sound', Icons.volume_up_outlined, Color(0xFF6884C5), [
+    SettingGroup('PANEL', [
+      SettingItem('Panel preview', 'Show the sample volume panel', Icons.tune),
+      SettingItem('Show media volume', 'Include media volume in preview', Icons.music_note),
+      SettingItem('Show ringtone volume', 'Include ringtone volume in preview', Icons.notifications_active_outlined),
+    ]),
+    SettingGroup('STYLE', [
+      SettingItem('Vertical slider preview', 'Use a vertical sample slider', Icons.straighten),
+      SettingItem('Show sound mode', 'Show silent, vibrate and sound labels', Icons.vibration),
+    ]),
+  ]),
+  ModuleInfo('Home Up', 'Home screen and app drawer layout', 'Home screen', Icons.home_outlined, Color(0xFF62A77B), [
+    SettingGroup('HOME SCREEN', [
+      SettingItem('Home grid preview', 'Preview a home screen grid', Icons.grid_on),
+      SettingItem('App drawer preview', 'Show a sample app drawer', Icons.apps),
+      SettingItem('Folder preview', 'Show a sample folder layout', Icons.folder_outlined),
+    ]),
+    SettingGroup('GESTURES', [
+      SettingItem('Swipe gesture guide', 'Show a gesture help panel', Icons.swipe),
+      SettingItem('Page loop preview', 'Preview home page navigation', Icons.loop),
+    ]),
+  ]),
+  ModuleInfo('Notification Studio', 'Notification cards and alerts', 'System', Icons.notifications_none, Color(0xFFD49A4D), [
+    SettingGroup('NOTIFICATIONS', [
+      SettingItem('Notification card preview', 'Display sample notification cards', Icons.notifications_active_outlined),
+      SettingItem('Group notifications', 'Preview grouped notification cards', Icons.dynamic_feed),
+      SettingItem('Show app icons', 'Include app icons in sample cards', Icons.apps),
+    ]),
+    SettingGroup('APPEARANCE', [
+      SettingItem('Compact card preview', 'Use a compact sample layout', Icons.view_agenda_outlined),
+    ]),
+  ]),
+  ModuleInfo('Navigation', 'Navigation bar and gesture guide', 'System', Icons.smartphone_outlined, Color(0xFF718995), [
+    SettingGroup('NAVIGATION PREVIEW', [
+      SettingItem('Gesture bar preview', 'Show a sample gesture bar', Icons.horizontal_rule),
+      SettingItem('Three-button preview', 'Show Android navigation buttons', Icons.more_horiz),
+      SettingItem('Gesture tutorial', 'Open a guide to Android navigation', Icons.help_outline, isSwitch: false),
+    ]),
+  ]),
+  ModuleInfo('Sound Assistant', 'Audio tools and sound information', 'Sound', Icons.graphic_eq, Color(0xFF9B72B7), [
+    SettingGroup('AUDIO TOOLS', [
+      SettingItem('Per-app volume guide', 'View Android app volume options', Icons.apps, isSwitch: false),
+      SettingItem('Bluetooth audio information', 'View connected audio device guidance', Icons.bluetooth_audio, isSwitch: false),
+      SettingItem('Volume key guide', 'Learn about volume key behavior', Icons.volume_up, isSwitch: false),
+    ]),
+    SettingGroup('PREVIEW', [
+      SettingItem('Show audio panel preview', 'Display a sample audio panel', Icons.equalizer),
+    ]),
+  ]),
+  ModuleInfo('Battery Guardian', 'Battery information and care tips', 'Device', Icons.battery_charging_full, Color(0xFF4C9C91), [
+    SettingGroup('BATTERY', [
+      SettingItem('Battery tips', 'Show battery care suggestions', Icons.tips_and_updates, isSwitch: false),
+      SettingItem('Charging information', 'Open Android battery settings guide', Icons.bolt, isSwitch: false),
+      SettingItem('Power saving guide', 'Learn about built-in battery saver', Icons.energy_savings_leaf, isSwitch: false),
+    ]),
+  ]),
+  ModuleInfo('App Manager', 'Installed app information and shortcuts', 'Device', Icons.widgets_outlined, Color(0xFF9A806C), [
+    SettingGroup('APP TOOLS', [
+      SettingItem('Open app settings', 'Manage permissions and app details in Android', Icons.settings_applications, isSwitch: false),
+      SettingItem('Default apps guide', 'Learn where default apps are managed', Icons.apps, isSwitch: false),
+      SettingItem('Storage guide', 'View app storage management options', Icons.storage, isSwitch: false),
+    ]),
+  ]),
 ];
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
-
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-  int selectedTab = 0;
+  int tab = 0;
+  String query = '';
+  final controller = TextEditingController();
+
+  List<ModuleInfo> get shown {
+    final byTab = modules.where((m) {
+      if (tab == 0) return true;
+      if (tab == 1) return m.category == 'Appearance' || m.category == 'Home screen';
+      if (tab == 2) return m.category == 'Sound';
+      return m.category == 'System' || m.category == 'Device';
+    });
+    return byTab.where((m) => ('${m.name} ${m.subtitle}').toLowerCase().contains(query.toLowerCase())).toList();
+  }
+
+  @override
+  void dispose() { controller.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) {
-    final visibleModules = selectedTab == 0
-        ? modules
-            .where((m) => ![
-                  'Battery Guardian',
-                  'App Manager',
-                ].contains(m.name))
-            .toList()
-        : modules
-            .where((m) => [
-                  'Battery Guardian',
-                  'App Manager',
-                ].contains(m.name))
-            .toList();
-
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text(
-            'Hyper Lock',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.info_outline),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const AboutPage(),
-                  ),
-                );
-              },
-            ),
-          ],
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Hyper Lock', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -.5)),
+        actions: [
+          IconButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutPage())),
+            icon: const Icon(Icons.info_outline_rounded)),
+        ],
+      ),
+      body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Padding(
+          padding: EdgeInsets.fromLTRB(20, 8, 20, 4),
+          child: Text('Modules', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w800, color: ink)),
         ),
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(18, 12, 18, 5),
-              child: Text(
-                'Customize your device',
-                style: TextStyle(
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20),
+          child: Text('Personalization tools for Xiaomi, Redmi and POCO', style: TextStyle(color: muted, fontSize: 13)),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
+          child: TextField(
+            controller: controller,
+            onChanged: (v) => setState(() => query = v),
+            decoration: InputDecoration(
+              hintText: 'Search modules',
+              prefixIcon: const Icon(Icons.search_rounded, color: muted),
+              filled: true, fillColor: Colors.white,
+              contentPadding: EdgeInsets.zero,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 18),
-              child: Text(
-                'Personalization tools for Xiaomi, Redmi and POCO',
-                style: TextStyle(color: Colors.black54),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  _TabButton(
-                    title: 'Customization',
-                    selected: selectedTab == 0,
-                    onTap: () => setState(() => selectedTab = 0),
-                  ),
-                  const SizedBox(width: 10),
-                  _TabButton(
-                    title: 'Performance',
-                    selected: selectedTab == 1,
-                    onTap: () => setState(() => selectedTab = 1),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                itemCount: visibleModules.length,
+          ),
+        ),
+        SizedBox(
+          height: 42,
+          child: ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            scrollDirection: Axis.horizontal,
+            children: [
+              _FilterChip(label: 'All', selected: tab == 0, onTap: () => setState(() => tab = 0)),
+              _FilterChip(label: 'Appearance', selected: tab == 1, onTap: () => setState(() => tab = 1)),
+              _FilterChip(label: 'Sound', selected: tab == 2, onTap: () => setState(() => tab = 2)),
+              _FilterChip(label: 'System', selected: tab == 3, onTap: () => setState(() => tab = 3)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: shown.isEmpty
+            ? const Center(child: Text('No modules found', style: TextStyle(color: muted)))
+            : ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 26),
+                itemCount: shown.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 9),
                 itemBuilder: (context, index) {
-                  final module = visibleModules[index];
-                  return ModuleCard(
-                    module: module,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ModulePage(module: module),
-                        ),
-                      );
-                    },
-                  );
+                  final module = shown[index];
+                  return ModuleTile(module: module, onTap: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => ModulePage(module: module)));
+                  });
                 },
               ),
-            ),
-          ],
         ),
-      ),
+      ]),
     );
   }
 }
 
-class _TabButton extends StatelessWidget {
-  final String title;
+class _FilterChip extends StatelessWidget {
+  final String label;
   final bool selected;
   final VoidCallback onTap;
-
-  const _TabButton({
-    required this.title,
-    required this.selected,
-    required this.onTap,
-  });
-
+  const _FilterChip({required this.label, required this.selected, required this.onTap});
   @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: FilledButton(
-        onPressed: onTap,
-        style: FilledButton.styleFrom(
-          backgroundColor: selected ? Colors.black : Colors.white,
-          foregroundColor: selected ? Colors.white : Colors.black87,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-        ),
-        child: Text(title),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(right: 8),
+    child: ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onTap(),
+      selectedColor: ink,
+      backgroundColor: Colors.white,
+      labelStyle: TextStyle(color: selected ? Colors.white : ink, fontWeight: FontWeight.w600, fontSize: 12),
+      side: BorderSide(color: selected ? ink : line),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+  );
 }
 
-class ModuleCard extends StatelessWidget {
-  final HyperModule module;
+class ModuleTile extends StatelessWidget {
+  final ModuleInfo module;
   final VoidCallback onTap;
-
-  const ModuleCard({
-    super.key,
-    required this.module,
-    required this.onTap,
-  });
-
+  const ModuleTile({super.key, required this.module, required this.onTap});
   @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: Colors.white,
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 10),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(17),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(17),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Row(children: [
+          Container(
+            width: 49, height: 49,
+            decoration: BoxDecoration(color: module.tint.withOpacity(.12), borderRadius: BorderRadius.circular(15)),
+            child: Icon(module.icon, color: module.tint, size: 26),
+          ),
+          const SizedBox(width: 13),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(module.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: ink)),
+            const SizedBox(height: 3),
+            Text(module.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: muted, fontSize: 11.5)),
+          ])),
+          const Icon(Icons.chevron_right_rounded, color: Color(0xFF9BA0A8), size: 23),
+        ]),
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 9,
-        ),
-        leading: Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            color: module.color.withOpacity(0.13),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Icon(
-            module.icon,
-            color: module.color,
-            size: 28,
-          ),
-        ),
-        title: Text(
-          module.name,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
-        ),
-        subtitle: Text(
-          module.description,
-          style: const TextStyle(fontSize: 12),
-        ),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 17),
-        onTap: onTap,
-      ),
-    );
-  }
+    ),
+  );
 }
 
 class ModulePage extends StatefulWidget {
-  final HyperModule module;
-
+  final ModuleInfo module;
   const ModulePage({super.key, required this.module});
-
   @override
   State<ModulePage> createState() => _ModulePageState();
 }
 
 class _ModulePageState extends State<ModulePage> {
-  final Map<String, bool> switches = {};
-  double intensity = 0.6;
-  Color selectedColor = primaryColor;
-
+  final Map<String, bool> values = {};
   @override
   Widget build(BuildContext context) {
-    final module = widget.module;
-
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(module.name),
-        ),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
+    final m = widget.module;
+    return Scaffold(
+      appBar: AppBar(title: Text(m.name, style: const TextStyle(fontWeight: FontWeight.w700))),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(19)),
+            child: Row(children: [
+              Container(width: 55, height: 55,
+                decoration: BoxDecoration(color: m.tint.withOpacity(.12), borderRadius: BorderRadius.circular(17)),
+                child: Icon(m.icon, color: m.tint, size: 29)),
+              const SizedBox(width: 14),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(m.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: ink)),
+                const SizedBox(height: 4),
+                Text(m.subtitle, style: const TextStyle(color: muted, fontSize: 12)),
+              ])),
+            ]),
+          ),
+          const SizedBox(height: 15),
+          _PreviewPanel(module: m, enabledCount: values.values.where((v) => v).length),
+          const SizedBox(height: 19),
+          for (final group in m.groups) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 9, 4, 8),
+              child: Text(group.title, style: const TextStyle(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w800, color: muted)),
+            ),
             Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(22),
-              ),
-              child: Column(
-                children: [
-                  CircleAvatar(
-                    radius: 34,
-                    backgroundColor: module.color.withOpacity(0.13),
-                    child: Icon(
-                      module.icon,
-                      color: module.color,
-                      size: 35,
-                    ),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17)),
+              child: Column(children: [
+                for (int i = 0; i < group.items.length; i++) ...[
+                  _SettingRow(
+                    item: group.items[i],
+                    value: values[group.items[i].title] ?? group.items[i].initial,
+                    onChanged: (v) => setState(() => values[group.items[i].title] = v),
+                    onTap: () => _openInfo(group.items[i]),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    module.name,
-                    style: const TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    module.description,
-                    style: const TextStyle(color: Colors.black54),
-                  ),
+                  if (i != group.items.length - 1) const Divider(height: 1, indent: 54, color: line),
                 ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            const Text(
-              'Preview',
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
-            _PreviewCard(
-              module: module,
-              color: selectedColor,
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Customization options',
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            ...module.features.map(
-              (feature) => Card(
-                color: Colors.white,
-                elevation: 0,
-                margin: const EdgeInsets.only(bottom: 7),
-                child: SwitchListTile(
-                  value: switches[feature] ?? false,
-                  onChanged: (value) {
-                    setState(() => switches[feature] = value);
-                  },
-                  title: Text(
-                    feature,
-                    style: const TextStyle(fontWeight: FontWeight.w500),
-                  ),
-                  secondary: Icon(
-                    Icons.tune_rounded,
-                    color: module.color,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            const Text(
-              'Choose a color',
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 13,
-              children: [
-                Colors.deepPurple,
-                Colors.blue,
-                Colors.teal,
-                Colors.green,
-                Colors.orange,
-                Colors.pink,
-                Colors.red,
-                Colors.black,
-              ].map((color) {
-                return GestureDetector(
-                  onTap: () => setState(() => selectedColor = color),
-                  child: CircleAvatar(
-                    radius: 19,
-                    backgroundColor: color,
-                    child: selectedColor == color
-                        ? const Icon(Icons.check, color: Colors.white)
-                        : null,
-                  ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 22),
-            const Text(
-              'Effect intensity',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-            ),
-            Slider(
-              value: intensity,
-              onChanged: (value) => setState(() => intensity = value),
-            ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Preview settings saved in this session'),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.save_rounded),
-              label: const Text('Save preview'),
+              ]),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PreviewCard extends StatelessWidget {
-  final HyperModule module;
-  final Color color;
-
-  const _PreviewCard({
-    required this.module,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 155,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.3)),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(module.icon, size: 38, color: color),
-          const SizedBox(height: 12),
-          Text(
-            module.name,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-          ),
-          const SizedBox(height: 5),
-          const Text(
-            'Customization preview',
-            style: TextStyle(color: Colors.black54),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(color: const Color(0xFFEDEFF2), borderRadius: BorderRadius.circular(14)),
+            child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(Icons.info_outline, size: 18, color: muted),
+              SizedBox(width: 9),
+              Expanded(child: Text('These controls currently change the in-app preview only. Android or HyperOS system changes require separate device permissions and integration.', style: TextStyle(color: muted, fontSize: 11.5, height: 1.4))),
+            ]),
           ),
         ],
       ),
     );
   }
-}
 
-class AboutPage extends StatelessWidget {
-  const AboutPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('About Hyper Lock')),
-      body: const Center(
-        child: Padding(
-          padding: EdgeInsets.all(25),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.lock_rounded, size: 65, color: primaryColor),
-              SizedBox(height: 18),
-              Text(
-                'Hyper Lock',
-                style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
-              ),
-              SizedBox(height: 8),
-              Text(
-                'Customization tools for Xiaomi, Redmi and POCO devices.',
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 15),
-              Text('Version 1.0.0'),
-            ],
-          ),
-        ),
-      ),
-    );
+  void _openInfo(SettingItem item) {
+    showModalBottomSheet(context: context, backgroundColor: Colors.white, showDragHandle: true,
+      builder: (_) => Padding(
+        padding: const EdgeInsets.fromLTRB(22, 8, 22, 28),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(item.icon, size: 30, color: widget.module.tint),
+          const SizedBox(height: 12),
+          Text(item.title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 7),
+          Text(item.detail, style: const TextStyle(color: muted)),
+          const SizedBox(height: 15),
+          const Text('This is an information/preview entry in this version. Device-level control will be added only where Android and the device support it.',
+            style: TextStyle(fontSize: 12, color: muted, height: 1.4)),
+        ]),
+      ));
   }
 }
 
+class _SettingRow extends StatelessWidget {
+  final SettingItem item;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  final VoidCallback onTap;
+  const _SettingRow({required this.item, required this.value, required this.onChanged, required this.onTap});
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: item.isSwitch ? () => onChanged(!value) : onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(children: [
+        Icon(item.icon, color: const Color(0xFF666D77), size: 21),
+        const SizedBox(width: 12),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(item.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ink)),
+          const SizedBox(height: 3),
+          Text(item.detail, style: const TextStyle(fontSize: 10.5, color: muted)),
+        ])),
+        if (item.isSwitch) Switch(value: value, onChanged: onChanged)
+        else const Icon(Icons.chevron_right_rounded, color: muted),
+      ]),
+    ),
+  );
+}
+
+class _PreviewPanel extends StatelessWidget {
+  final ModuleInf
