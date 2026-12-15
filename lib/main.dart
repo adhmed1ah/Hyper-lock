@@ -1,14 +1,14 @@
+
 import 'package:flutter/material.dart';
 
-void main() {
-  runApp(const HyperLock());
-}
+void main() => runApp(const HyperLockApp());
 
-const Color background = Color(0xFFF6F6F8);
-const Color foreground = Color(0xFF202127);
+const Color pageBg = Color(0xFFF7F7F9);
+const Color ink = Color(0xFF24242A);
+const Color grey = Color(0xFF888890);
 
-class HyperLock extends StatelessWidget {
-  const HyperLock({super.key});
+class HyperLockApp extends StatelessWidget {
+  const HyperLockApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -17,9 +17,13 @@ class HyperLock extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        scaffoldBackgroundColor: background,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: foreground,
+        scaffoldBackgroundColor: pageBg,
+        colorScheme: ColorScheme.fromSeed(seedColor: ink),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: pageBg,
+          foregroundColor: ink,
+          elevation: 0,
+          centerTitle: false,
         ),
       ),
       home: const HomePage(),
@@ -27,65 +31,292 @@ class HyperLock extends StatelessWidget {
   }
 }
 
+class SettingItem {
+  final String title;
+  final String subtitle;
+  final List<String> options;
+  final bool isToggle;
+  final bool initial;
+
+  const SettingItem.choice(
+    this.title,
+    this.options, {
+    this.subtitle = 'Choose an option',
+  })  : isToggle = false,
+        initial = false;
+
+  const SettingItem.toggle(
+    this.title, {
+    this.initial = false,
+    this.subtitle = '',
+  })  : isToggle = true,
+        options = const [];
+}
+
+class SettingSection {
+  final String title;
+  final List<SettingItem> items;
+
+  const SettingSection(this.title, this.items);
+}
+
 class Module {
   final String name;
+  final String category;
   final String description;
   final IconData icon;
   final Color color;
-  final List<String> settings;
+  final List<SettingSection> sections;
 
-  const Module(
-    this.name,
-    this.description,
-    this.icon,
-    this.color,
-    this.settings,
-  );
+  const Module({
+    required this.name,
+    required this.category,
+    required this.description,
+    required this.icon,
+    required this.color,
+    required this.sections,
+  });
 }
 
-const List<Module> modules = [
-  Module('Theme Park', 'Customize themes',
-      Icons.palette_outlined, Colors.pink,
-      ['Theme style', 'Accent color', 'Keyboard style', 'Quick Panel colors']),
-  Module('Lock Screen', 'Lock screen customization',
-      Icons.lock_outline, Colors.deepPurple,
-      ['Clock style', 'Clock position', 'Show date', 'Show notifications']),
-  Module('Quick Panel', 'Customize control center',
-      Icons.grid_view_rounded, Colors.blue,
-      ['Panel style', 'Tile layout', 'Brightness slider', 'Tile labels']),
-  Module('Icon Studio', 'Application icons',
-      Icons.apps, Colors.orange,
-      ['Icon shape', 'Icon size', 'Icon style', 'App names']),
-  Module('Volume Panel', 'Volume customization',
-      Icons.volume_up_outlined, Colors.indigo,
-      ['Panel position', 'Slider style', 'Media volume', 'Ringtone volume']),
-  Module('Home Up', 'Home screen settings',
-      Icons.home_outlined, Colors.green,
-      ['Home grid', 'App drawer', 'Folder style', 'Page animation']),
-  Module('Notifications', 'Notification settings',
-      Icons.notifications_outlined, Colors.amber,
-      ['Notification style', 'App icons', 'Notification position']),
-  Module('Navigation', 'Navigation customization',
-      Icons.smartphone, Colors.blueGrey,
-      ['Navigation mode', 'Gesture style', 'Gesture hint']),
-  Module('Sound Assistant', 'Audio customization',
-      Icons.graphic_eq, Colors.purple,
-      ['Sound mode', 'Volume control', 'Audio output']),
-  Module('Battery Guardian', 'Battery management',
-      Icons.battery_charging_full, Colors.teal,
-      ['Battery mode', 'Charging protection', 'Battery information']),
-  Module('App Manager', 'Manage applications',
-      Icons.widgets_outlined, Colors.brown,
-      ['Application information', 'Default applications', 'Permissions']),
-  Module('Privacy', 'Privacy controls',
-      Icons.shield_outlined, Colors.cyan,
-      ['Permission manager', 'Privacy dashboard', 'Security settings']),
-  Module('Edge Lighting', 'Lighting effects',
-      Icons.wb_twilight, Colors.pinkAccent,
-      ['Effect style', 'Effect color', 'Animation speed']),
-  Module('Widget Studio', 'Customize widgets',
-      Icons.dashboard_customize, Colors.lightGreen,
-      ['Widget style', 'Widget size', 'Widget layout']),
+const modules = <Module>[
+  Module(
+    name: 'Theme Park',
+    category: 'Personalization',
+    description: 'Create and customize themes',
+    icon: Icons.palette_outlined,
+    color: Color(0xFFE33B80),
+    sections: [
+      SettingSection('THEME', [
+        SettingItem.choice('Theme style',
+            ['Default', 'Minimal', 'Modern', 'Classic']),
+        SettingItem.choice('Accent color',
+            ['Blue', 'Purple', 'Green', 'Pink', 'Orange', 'Red']),
+        SettingItem.toggle('Dark appearance'),
+      ]),
+      SettingSection('CUSTOMIZATION', [
+        SettingItem.choice('Keyboard style',
+            ['Default', 'Rounded', 'Minimal']),
+        SettingItem.choice('Quick Panel colors',
+            ['Blue', 'Purple', 'Green', 'Black']),
+        SettingItem.toggle('Custom keyboard colors'),
+      ]),
+    ],
+  ),
+  Module(
+    name: 'Lock Screen',
+    category: 'Personalization',
+    description: 'Customize your lock screen',
+    icon: Icons.lock_outline,
+    color: Color(0xFF7663C5),
+    sections: [
+      SettingSection('CLOCK', [
+        SettingItem.choice('Clock style',
+            ['Digital', 'Analog', 'Minimal', 'Modern']),
+        SettingItem.choice('Clock position',
+            ['Top', 'Center', 'Bottom']),
+        SettingItem.toggle('Show date', initial: true),
+      ]),
+      SettingSection('DISPLAY', [
+        SettingItem.toggle('Show notifications', initial: true),
+        SettingItem.toggle('Show weather'),
+        SettingItem.choice('Shortcut layout',
+            ['Two shortcuts', 'One shortcut', 'Hidden']),
+      ]),
+    ],
+  ),
+  Module(
+    name: 'Quick Panel',
+    category: 'Personalization',
+    description: 'Customize your control center',
+    icon: Icons.grid_view_rounded,
+    color: Color(0xFF438ACB),
+    sections: [
+      SettingSection('PANEL STYLE', [
+        SettingItem.choice('Panel layout',
+            ['Classic', 'Compact', 'Expanded']),
+        SettingItem.choice('Tile shape',
+            ['Rounded', 'Square', 'Circle']),
+        SettingItem.toggle('Show tile labels', initial: true),
+      ]),
+      SettingSection('APPEARANCE', [
+        SettingItem.choice('Panel color',
+            ['Blue', 'Black', 'Purple', 'Green']),
+        SettingItem.toggle('Show brightness slider', initial: true),
+      ]),
+    ],
+  ),
+  Module(
+    name: 'Icon Studio',
+    category: 'Personalization',
+    description: 'Customize application icons',
+    icon: Icons.apps_rounded,
+    color: Color(0xFFD18A4C),
+    sections: [
+      SettingSection('ICON STYLE', [
+        SettingItem.choice('Icon shape',
+            ['Rounded', 'Circle', 'Square', 'Squircle']),
+        SettingItem.choice('Icon size', ['Small', 'Default', 'Large']),
+        SettingItem.toggle('Show application names', initial: true),
+      ]),
+    ],
+  ),
+  Module(
+    name: 'Volume Panel',
+    category: 'Personalization',
+    description: 'Customize volume controls',
+    icon: Icons.volume_up_outlined,
+    color: Color(0xFF6682C2),
+    sections: [
+      SettingSection('VOLUME PANEL', [
+        SettingItem.choice('Panel position', ['Left', 'Right']),
+        SettingItem.choice('Slider direction',
+            ['Vertical', 'Horizontal']),
+        SettingItem.toggle('Show media volume', initial: true),
+        SettingItem.toggle('Show ringtone volume', initial: true),
+      ]),
+    ],
+  ),
+  Module(
+    name: 'Home Up',
+    category: 'Personalization',
+    description: 'Customize the home screen',
+    icon: Icons.home_outlined,
+    color: Color(0xFF559675),
+    sections: [
+      SettingSection('HOME SCREEN', [
+        SettingItem.choice('Grid size',
+            ['4 × 5', '4 × 6', '5 × 6', '5 × 7']),
+        SettingItem.choice('App drawer',
+            ['Vertical', 'Horizontal', 'Disabled']),
+        SettingItem.toggle('Loop home screen pages'),
+      ]),
+      SettingSection('FOLDERS', [
+        SettingItem.choice('Folder layout',
+            ['2 × 2', '3 × 3', '4 × 4']),
+      ]),
+    ],
+  ),
+  Module(
+    name: 'Notifications',
+    category: 'Personalization',
+    description: 'Manage notification appearance',
+    icon: Icons.notifications_none,
+    color: Color(0xFFC18E45),
+    sections: [
+      SettingSection('NOTIFICATIONS', [
+        SettingItem.choice('Notification style',
+            ['Detailed', 'Compact', 'Minimal']),
+        SettingItem.toggle('Group notifications', initial: true),
+        SettingItem.toggle('Show application icons', initial: true),
+      ]),
+    ],
+  ),
+  Module(
+    name: 'Navigation',
+    category: 'System',
+    description: 'Navigation customization',
+    icon: Icons.smartphone_outlined,
+    color: Color(0xFF718995),
+    sections: [
+      SettingSection('NAVIGATION', [
+        SettingItem.choice('Navigation mode',
+            ['Gestures', 'Three buttons']),
+        SettingItem.toggle('Show gesture hint', initial: true),
+        SettingItem.toggle('Vibration feedback'),
+      ]),
+    ],
+  ),
+  Module(
+    name: 'Sound Assistant',
+    category: 'System',
+    description: 'Audio control tools',
+    icon: Icons.graphic_eq,
+    color: Color(0xFF9872B5),
+    sections: [
+      SettingSection('SOUND', [
+        SettingItem.toggle('Separate app sound'),
+        SettingItem.toggle('Volume key control', initial: true),
+        SettingItem.choice('Audio quality',
+            ['Standard', 'High', 'Automatic']),
+      ]),
+    ],
+  ),
+  Module(
+    name: 'Battery Guardian',
+    category: 'System',
+    description: 'Battery care and information',
+    icon: Icons.battery_charging_full,
+    color: Color(0xFF4B9C91),
+    sections: [
+      SettingSection('BATTERY', [
+        SettingItem.choice('Battery mode',
+            ['Balanced', 'Performance', 'Saver']),
+        SettingItem.toggle('Charging reminders'),
+        SettingItem.toggle('Battery care guide', initial: true),
+      ]),
+    ],
+  ),
+  Module(
+    name: 'App Manager',
+    category: 'Tools',
+    description: 'Application management',
+    icon: Icons.widgets_outlined,
+    color: Color(0xFF8C806F),
+    sections: [
+      SettingSection('APPLICATIONS', [
+        SettingItem.choice('Default applications',
+            ['System default', 'Choose manually']),
+        SettingItem.toggle('Application information'),
+      ]),
+    ],
+  ),
+  Module(
+    name: 'Privacy',
+    category: 'System',
+    description: 'Privacy and permissions',
+    icon: Icons.shield_outlined,
+    color: Color(0xFF668B9B),
+    sections: [
+      SettingSection('PRIVACY', [
+        SettingItem.toggle('Privacy reminders', initial: true),
+        SettingItem.toggle('Permission alerts', initial: true),
+        SettingItem.choice('Privacy display',
+            ['Standard', 'Enhanced']),
+      ]),
+    ],
+  ),
+  Module(
+    name: 'Edge Lighting',
+    category: 'Personalization',
+    description: 'Notification lighting effects',
+    icon: Icons.wb_twilight_outlined,
+    color: Color(0xFFB56E9E),
+    sections: [
+      SettingSection('LIGHTING', [
+        SettingItem.choice('Effect style',
+            ['Glow', 'Pulse', 'Wave']),
+        SettingItem.choice('Effect color',
+            ['Blue', 'Purple', 'Green', 'Pink']),
+        SettingItem.toggle('Enable lighting preview'),
+      ]),
+    ],
+  ),
+  Module(
+    name: 'Widget Studio',
+    category: 'Personalization',
+    description: 'Customize widgets',
+    icon: Icons.dashboard_customize_outlined,
+    color: Color(0xFF72956E),
+    sections: [
+      SettingSection('WIDGETS', [
+        SettingItem.choice('Widget style',
+            ['Minimal', 'Cards', 'Classic']),
+        SettingItem.choice('Widget size',
+            ['Small', 'Medium', 'Large']),
+        SettingItem.toggle('Show date', initial: true),
+      ]),
+    ],
+  ),
 ];
 
 class HomePage extends StatefulWidget {
@@ -100,15 +331,15 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final filtered = modules.where((m) =>
-        m.name.toLowerCase().contains(search.toLowerCase())).toList();
+    final filtered = modules.where((m) {
+      return m.name.toLowerCase().contains(search.toLowerCase());
+    }).toList();
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: background,
         title: const Text(
           'Hyper Lock',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
@@ -123,75 +354,136 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 15, 20, 5),
-            child: Text(
-              'Modules',
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
-            child: Text(
-              'Customize your Xiaomi device',
-              style: TextStyle(color: Colors.grey),
-            ),
-          ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 15),
             child: TextField(
-              onChanged: (v) => setState(() => search = v),
+              onChanged: (value) => setState(() => search = value),
               decoration: InputDecoration(
                 hintText: 'Search modules',
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: Colors.white,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide.none,
                 ),
               ),
             ),
           ),
           Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: filtered.length,
-              separatorBuilder: (_, __) =>
-                  const Divider(indent: 65, height: 1),
-              itemBuilder: (context, index) {
-                final m = filtered[index];
-
-                return ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 6,
-                    horizontal: 4,
-                  ),
-                  leading: Icon(m.icon, size: 32, color: m.color),
-                  title: Text(
-                    m.name,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 25),
+              children: [
+                if (search.isEmpty)
+                  const Text(
+                    'Modules',
+                    style: TextStyle(
+                      fontSize: 25,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  subtitle: Text(m.description),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    Navigator.push(context,
-                      MaterialPageRoute(
-                        builder: (_) => ModulePage(module: m),
-                      ));
-                  },
-                );
-              },
+                const SizedBox(height: 12),
+                for (final category in [
+                  'Personalization',
+                  'System',
+                  'Tools',
+                ])
+                  if (filtered.any((m) => m.category == category)) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(top: 13, bottom: 7),
+                      child: Text(
+                        category.toUpperCase(),
+                        style: const TextStyle(
+                          color: grey,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 11,
+                          letterSpacing: 1.1,
+                        ),
+                      ),
+                    ),
+                    ...filtered
+                        .where((m) => m.category == category)
+                        .map((m) => ModuleRow(module: m)),
+                  ],
+                if (filtered.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(30),
+                    child: Center(child: Text('No modules found')),
+                  ),
+              ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class ModuleRow extends StatelessWidget {
+  final Module module;
+
+  const ModuleRow({super.key, required this.module});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ModulePage(module: module),
+          ),
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 43,
+              height: 43,
+              decoration: BoxDecoration(
+                color: module.color.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(
+                module.icon,
+                color: module.color,
+                size: 25,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    module.name,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    module.description,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: grey,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right,
+              color: grey,
+              size: 22,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -207,180 +499,135 @@ class ModulePage extends StatefulWidget {
 }
 
 class _ModulePageState extends State<ModulePage> {
-  final Map<String, bool> enabled = {};
-  final Map<String, String> selected = {};
+  final Map<String, bool> toggles = {};
+  final Map<String, String> selections = {};
 
-  List<String> choices(String setting) {
-    if (setting.toLowerCase().contains('color')) {
-      return ['Blue', 'Purple', 'Green', 'Pink', 'Orange', 'Red', 'Black'];
+  void showChoices(SettingItem item) {
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(18),
+                child: Text(
+                  item.title,
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              ...item.options.map((option) {
+                return ListTile(
+                  title: Text(option),
+                  trailing: selections[item.title] == option
+                      ? const Icon(Icons.check_circle, color: ink)
+                      : null,
+                  onTap: () {
+                    setState(() {
+                      selections[item.title] = option;
+                    });
+                    Navigator.pop(sheetContext);
+                  },
+                );
+              }),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget buildSetting(SettingItem item) {
+    if (item.isToggle) {
+      return SwitchListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 2),
+        title: Text(
+          item.title,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        subtitle: item.subtitle.isEmpty
+            ? null
+            : Text(item.subtitle),
+        value: toggles[item.title] ?? item.initial,
+        activeColor: ink,
+        onChanged: (value) {
+          setState(() => toggles[item.title] = value);
+        },
+      );
     }
-    if (setting.toLowerCase().contains('size')) {
-      return ['Small', 'Default', 'Large'];
-    }
-    if (setting.toLowerCase().contains('clock')) {
-      return ['Digital', 'Analog', 'Minimal', 'Modern'];
-    }
-    if (setting.toLowerCase().contains('position')) {
-      return ['Left', 'Center', 'Right'];
-    }
-    if (setting.toLowerCase().contains('shape')) {
-      return ['Circle', 'Rounded', 'Square', 'Squircle'];
-    }
-    if (setting.toLowerCase().contains('mode')) {
-      return ['Default', 'Classic', 'Modern'];
-    }
-    return ['Default', 'Style 1', 'Style 2', 'Style 3'];
+
+    final selected = selections[item.title] ??
+        (item.options.isNotEmpty ? item.options.first : '');
+
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 2),
+      title: Text(
+        item.title,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      subtitle: Text(
+        selected,
+        style: const TextStyle(color: grey, fontSize: 12),
+      ),
+      trailing: const Icon(Icons.chevron_right, color: grey),
+      onTap: () => showChoices(item),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final m = widget.module;
+    final module = widget.module;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(m.name),
-        backgroundColor: background,
+        title: Text(
+          module.name,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 22,
+          ),
+        ),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 30),
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Row(
-              children: [
-                Icon(m.icon, color: m.color, size: 42),
-                const SizedBox(width: 15),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        m.name,
-                        style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        m.description,
-                        style: const TextStyle(color: Colors.grey),
-                      ),
-                    ],
-                  ),
+          for (final section in module.sections) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 17, bottom: 8),
+              child: Text(
+                section.title,
+                style: const TextStyle(
+                  color: grey,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.1,
                 ),
-              ],
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.only(top: 25, bottom: 12),
-            child: Text(
-              'CUSTOMIZATION',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey,
-                letterSpacing: 1,
               ),
             ),
-          ),
-          ...m.settings.map((setting) {
-            final value = selected[setting] ?? choices(setting).first;
-
-            return Container(
-              margin: const EdgeInsets.only(bottom: 9),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: ListTile(
-                title: Text(
-                  setting,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                subtitle: Text(value),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () {
-                  showModalBottomSheet(
-                    context: context,
-                    showDragHandle: true,
-                    builder: (sheetContext) {
-                      return SafeArea(
-                        child: ListView(
-                          shrinkWrap: true,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(18),
-                              child: Text(
-                                setting,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                            ...choices(setting).map((choice) {
-                              return ListTile(
-                                title: Text(choice),
-                                trailing: value == choice
-                                    ? const Icon(Icons.check_circle)
-                                    : null,
-                                onTap: () {
-                                  setState(() {
-                                    selected[setting] = choice;
-                                  });
-                                  Navigator.pop(sheetContext);
-                                },
-                              );
-                            }),
-                          ],
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            );
-          }),
-          const Padding(
-            padding: EdgeInsets.only(top: 20, bottom: 10),
-            child: Text(
-              'FEATURES',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey,
-              ),
-            ),
-          ),
-          ...[
-            'Enable module preview',
-            'Show customization tips',
-          ].map((title) {
-            return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: SwitchListTile(
-                title: Text(title),
-                value: enabled[title] ?? false,
-                onChanged: (value) {
-                  setState(() => enabled[title] = value);
-                },
-              ),
-            );
-          }),
-          const SizedBox(height: 20),
+            ...section.items.map((item) => buildSetting(item)),
+            const Divider(height: 15, color: Color(0xFFE6E6E9)),
+          ],
+          const SizedBox(height: 15),
           const Text(
-            'Note: These options currently control previews inside '
-            'Hyper Lock. Actual system customization needs compatible '
-            'HyperOS integration and permissions.',
-            style: TextStyle(color: Colors.grey, fontSize: 12),
+            'Hyper Lock preview settings. Applying changes to Android '
+            'system features requires compatible HyperOS integration '
+            'and device permissions.',
+            style: TextStyle(
+              color: grey,
+              fontSize: 11,
+              height: 1.5,
+            ),
           ),
         ],
       ),
@@ -399,7 +646,7 @@ class AboutPage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.tune, size: 75),
+            Icon(Icons.tune, size: 70),
             SizedBox(height: 15),
             Text(
               'Hyper Lock',
@@ -418,3 +665,4 @@ class AboutPage extends StatelessWidget {
     );
   }
 }
+
