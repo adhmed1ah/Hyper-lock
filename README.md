@@ -1,17 +1,26 @@
 # Hyper Lock
 
-Hyper Lock is an Android app for finding and opening tools on Xiaomi, Redmi,
-and POCO devices. Its dark, scrollable module list uses colorful icon tiles
-and shows whether each app can be launched on the current device.
+Hyper Lock is an Android app for Xiaomi, Redmi, and POCO devices. Its dark,
+scrollable module list uses original colorful icon tiles and gives direct
+access to supported system customization controls.
 
-## Catalog
+## Current modules
 
-- Themes, Security Center, and System Launcher
-- Gallery, File Manager, Music, Weather, and Browser
-- Notes, Calculator, Recorder, Compass, ShareMe, and Mi Remote
+- **Clock format:** apply 12-hour, 24-hour, or system-default time format with
+  Shizuku (ADB or root backend).
+- **Status bar:** explains which controls Android exposes and opens display
+  settings. Changing System UI icon layout, colors, or clock position requires
+  root and an LSPosed module; Shizuku alone cannot do this.
+- **Sound panel:** control media, ringtone, and alarm volume from Hyper Lock.
+  Android does not allow an ordinary app to replace the system volume panel.
+- **Notification history:** opens the Android notification settings page.
 
-Tap an installed app to open it. Tap an unavailable entry or the download icon
-to search Google Play. Availability is refreshed when returning to the app.
+## Shizuku setup
+
+Install and start Shizuku using Wireless debugging, open the clock-format
+module, and grant Hyper Lock permission when prompted. On non-rooted devices,
+Shizuku must be restarted after reboot. If Shizuku is unavailable, the volume
+controls and Android settings shortcuts still work.
 
 ## Build
 

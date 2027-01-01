@@ -1,81 +1,122 @@
 package com.adhmed1ah.hyperlock;
 
+import static android.content.pm.PackageManager.PERMISSION_GRANTED;
+
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Intent;
-import android.net.Uri;
+import android.content.ServiceConnection;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
+import android.media.AudioManager;
 import android.os.Bundle;
+import android.os.IBinder;
+import android.os.RemoteException;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import rikka.shizuku.Shizuku;
 
 public class MainActivity extends Activity {
     private static final int BACKGROUND = Color.rgb(17, 17, 17);
     private static final int SURFACE = Color.rgb(31, 31, 31);
     private static final int MUTED = Color.rgb(166, 166, 166);
     private static final int ACCENT = Color.rgb(183, 243, 107);
+    private static final int SHIZUKU_PERMISSION_REQUEST = 701;
 
-    private final List<Module> modules = new ArrayList<>();
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private LinearLayout moduleContainer;
+    private ISystemSettingsService systemSettingsService;
+    private String pendingClockFormat;
+    private boolean serviceBinding;
+
+    private final Shizuku.OnRequestPermissionResultListener permissionListener =
+            (requestCode, grantResult) -> {
+                if (requestCode != SHIZUKU_PERMISSION_REQUEST) {
+                    return;
+                }
+                if (grantResult == PERMISSION_GRANTED) {
+                    bindSettingsService();
+                } else {
+                    showMessage("لم تمنح Hyper Lock صلاحية Shizuku.");
+                }
+            };
+
+    private final ServiceConnection settingsConnection = new ServiceConnection() {
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder binder) {
+            systemSettingsService = ISystemSettingsService.Stub.asInterface(binder);
+            serviceBinding = false;
+            applyPendingClockFormat();
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            systemSettingsService = null;
+            serviceBinding = false;
+        }
+    };
+
+    private final Shizuku.OnBinderDeadListener binderDeadListener = () -> {
+        systemSettingsService = null;
+        serviceBinding = false;
+        runOnUiThread(() -> showMessage("Shizuku غير متصل. شغّله ثم أعد المحاولة."));
+    };
+
+    private final Shizuku.OnBinderReceivedListener binderReceivedListener = () -> {
+        if (pendingClockFormat != null) {
+            runOnUiThread(this::requestShizukuPermission);
+        }
+    };
+
+    private final Shizuku.UserServiceArgs settingsServiceArgs =
+            new Shizuku.UserServiceArgs(new ComponentName(
+                    BuildConfig.APPLICATION_ID, SystemSettingsService.class.getName()))
+                    .daemon(false)
+                    .processNameSuffix("settings")
+                    .debuggable(BuildConfig.DEBUG)
+                    .version(BuildConfig.VERSION_CODE);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(BACKGROUND);
         getWindow().setNavigationBarColor(BACKGROUND);
-        loadModules();
+        Shizuku.addRequestPermissionResultListener(permissionListener);
+        Shizuku.addBinderReceivedListenerSticky(binderReceivedListener);
+        Shizuku.addBinderDeadListener(binderDeadListener);
         renderScreen();
         renderModules();
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        if (moduleContainer != null) {
-            renderModules();
+    protected void onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener);
+        Shizuku.removeBinderReceivedListener(binderReceivedListener);
+        Shizuku.removeBinderDeadListener(binderDeadListener);
+        if (serviceBinding || systemSettingsService != null) {
+            try {
+                Shizuku.unbindUserService(settingsServiceArgs, settingsConnection, true);
+            } catch (RuntimeException exception) {
+                android.util.Log.w("HyperLock", "Could not stop the Shizuku service", exception);
+            }
         }
-    }
-
-    private void loadModules() {
-        modules.add(new Module("Themes", "T", 0xFF2939C9,
-                "com.android.thememanager"));
-        modules.add(new Module("Security", "S", 0xFF008C79,
-                "com.miui.securitycenter"));
-        modules.add(new Module("System Launcher", "H", 0xFF4058E8,
-                "com.miui.home"));
-        modules.add(new Module("Gallery", "G", 0xFF12A98C,
-                "com.miui.gallery"));
-        modules.add(new Module("File Manager", "F", 0xFF2675D9,
-                "com.android.fileexplorer"));
-        modules.add(new Module("Music", "M", 0xFF8A5AE8,
-                "com.miui.player"));
-        modules.add(new Module("Weather", "W", 0xFF249AD6,
-                "com.miui.weather2"));
-        modules.add(new Module("Browser", "B", 0xFF20A67A,
-                "com.android.browser"));
-        modules.add(new Module("Notes", "N", 0xFFFF9C42,
-                "com.miui.notes"));
-        modules.add(new Module("Calculator", "÷", 0xFF5971DF,
-                "com.miui.calculator"));
-        modules.add(new Module("Recorder", "R", 0xFFDB5D75,
-                "com.android.soundrecorder"));
-        modules.add(new Module("Compass", "C", 0xFF15A89C,
-                "com.miui.compass"));
-        modules.add(new Module("ShareMe", "↗", 0xFF28B87E,
-                "com.xiaomi.midrop"));
-        modules.add(new Module("Mi Remote", "⌁", 0xFF9A69E8,
-                "com.duokan.phone.remotecontroller"));
+        worker.shutdownNow();
+        super.onDestroy();
     }
 
     private void renderScreen() {
@@ -87,114 +128,242 @@ public class MainActivity extends Activity {
 
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setOrientation(LinearLayout.HORIZONTAL);
         TextView title = text("Hyper Lock", 30, Color.WHITE, true);
         header.addView(title, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
-        Button store = new Button(this);
-        store.setText("↓");
-        store.setTextSize(30);
-        store.setTextColor(Color.WHITE);
-        store.setAllCaps(false);
-        store.setMinWidth(dp(52));
-        store.setBackgroundColor(Color.TRANSPARENT);
-        store.setContentDescription("البحث عن تطبيقات Xiaomi في المتجر");
-        header.addView(store);
-        store.setOnClickListener(view -> openStoreSearch(null));
+        Button help = new Button(this);
+        help.setText("↓");
+        help.setTextSize(30);
+        help.setTextColor(Color.WHITE);
+        help.setAllCaps(false);
+        help.setMinWidth(dp(52));
+        help.setBackgroundColor(Color.TRANSPARENT);
+        help.setContentDescription("تعليمات Shizuku");
+        header.addView(help);
+        help.setOnClickListener(view -> showShizukuHelp());
         page.addView(header, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(86)));
 
         ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(false);
-        moduleContainer = new LinearLayout(this);
-        moduleContainer.setOrientation(LinearLayout.VERTICAL);
-        moduleContainer.setPadding(dp(16), dp(8), dp(16), dp(8));
-        moduleContainer.setBackgroundColor(SURFACE);
-        LinearLayout.LayoutParams modulesParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        modulesParams.topMargin = dp(8);
-        moduleContainer.setLayoutParams(modulesParams);
-        scroll.addView(moduleContainer);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(dp(12), dp(8), dp(12), dp(8));
+        list.setBackgroundColor(SURFACE);
+        scroll.addView(list);
+
+        addModule(list, "تنسيق الساعة", R.drawable.ic_clock_style,
+                "12 / 24 ساعة عبر Shizuku", this::showClockOptions);
+        addModule(list, "شريط الحالة", R.drawable.ic_status_bar,
+                "إعدادات النظام المتاحة دون root", this::showStatusBarInfo);
+        addModule(list, "لوحة الصوت", R.drawable.ic_sound_panel,
+                "تحكم فعلي بمستويات صوت الجهاز", this::showVolumePanel);
+        addModule(list, "سجل الإشعارات", R.drawable.ic_notification_history,
+                "فتح إعدادات الإشعارات في Android", this::openNotificationSettings);
         page.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
+        TextView note = text("تخصيص شكل System UI يحتاج root وLSPosed",
+                12, MUTED, false);
+        note.setGravity(Gravity.CENTER);
+        note.setPadding(dp(8), dp(12), dp(8), dp(6));
+        page.addView(note);
         setContentView(page);
     }
 
-    private void renderModules() {
-        if (moduleContainer == null) {
-            return;
-        }
-        moduleContainer.removeAllViews();
-        for (Module module : modules) {
-            module.installed = getPackageManager().getLaunchIntentForPackage(module.packageName) != null;
-            moduleContainer.addView(createModuleRow(module));
-        }
-    }
-
-    private View createModuleRow(Module module) {
+    private void addModule(LinearLayout list, String title, int iconResource,
+                           String subtitle, Runnable action) {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         row.setMinimumHeight(dp(104));
-        row.setPadding(dp(16), dp(10), dp(16), dp(10));
+        row.setPadding(dp(14), dp(10), dp(14), dp(10));
 
-        TextView icon = text(module.icon, 26, Color.WHITE, true);
-        icon.setGravity(Gravity.CENTER);
-        icon.setBackground(rounded(module.iconColor, 22));
-        row.addView(icon, new LinearLayout.LayoutParams(dp(64), dp(64)));
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(iconResource);
+        row.addView(icon, new LinearLayout.LayoutParams(dp(68), dp(68)));
 
         LinearLayout labels = new LinearLayout(this);
         labels.setOrientation(LinearLayout.VERTICAL);
         labels.setPadding(dp(18), 0, 0, 0);
-        TextView name = text(module.name, 19, Color.WHITE, false);
-        labels.addView(name);
-        TextView status = text(module.installed ? "مثبّت · اضغط للفتح" : "غير مثبّت على جهازك",
-                12, module.installed ? ACCENT : MUTED, false);
-        LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(
+        labels.addView(text(title, 19, Color.WHITE, false));
+        TextView detail = text(subtitle, 12, MUTED, false);
+        LinearLayout.LayoutParams detailParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        statusParams.topMargin = dp(4);
-        labels.addView(status, statusParams);
+        detailParams.topMargin = dp(4);
+        labels.addView(detail, detailParams);
         row.addView(labels, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
-        row.setContentDescription(module.name + ", "
-                + (module.installed ? "مثبّت" : "غير مثبّت"));
-        row.setOnClickListener(view -> {
-            if (module.installed) {
-                openModule(module);
-            } else {
-                openStoreSearch(module.name);
-            }
-        });
-        return row;
+        row.setContentDescription(title + ". " + subtitle);
+        row.setOnClickListener(view -> action.run());
+        list.addView(row);
     }
 
-    private void openModule(Module module) {
-        Intent launchIntent = getPackageManager().getLaunchIntentForPackage(module.packageName);
-        if (launchIntent == null) {
-            renderModules();
-            openStoreSearch(module.name);
+    private void showClockOptions() {
+        String[] options = {"استخدام إعداد النظام", "تنسيق 12 ساعة", "تنسيق 24 ساعة"};
+        String[] values = {"auto", "12", "24"};
+        new AlertDialog.Builder(this)
+                .setTitle("تنسيق الساعة")
+                .setItems(options, (dialog, which) -> requestClockFormat(values[which]))
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
+    private void requestClockFormat(String format) {
+        pendingClockFormat = format;
+        if (!Shizuku.pingBinder()) {
+            showShizukuHelp();
             return;
         }
         try {
-            startActivity(launchIntent);
-        } catch (ActivityNotFoundException exception) {
-            Toast.makeText(this, "تعذر فتح الأداة", Toast.LENGTH_SHORT).show();
+            if (Shizuku.checkSelfPermission() == PERMISSION_GRANTED) {
+                bindSettingsService();
+            } else {
+                Shizuku.requestPermission(SHIZUKU_PERMISSION_REQUEST);
+            }
+        } catch (IllegalStateException | SecurityException exception) {
+            showMessage("تعذر الاتصال بـ Shizuku. تأكد من تشغيله ثم أعد المحاولة.");
         }
     }
 
-    private void openStoreSearch(String appName) {
-        String query = appName == null ? "Xiaomi HyperOS apps" : appName + " Xiaomi";
-        Uri storeUri = Uri.parse("https://play.google.com/store/search?q="
-                + Uri.encode(query) + "&c=apps");
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, storeUri));
-        } catch (ActivityNotFoundException exception) {
-            Toast.makeText(this, "تعذر فتح متجر التطبيقات", Toast.LENGTH_SHORT).show();
+    private void bindSettingsService() {
+        if (pendingClockFormat == null || serviceBinding || systemSettingsService != null) {
+            if (systemSettingsService != null) {
+                applyPendingClockFormat();
+            }
+            return;
         }
+        try {
+            serviceBinding = true;
+            Shizuku.bindUserService(settingsServiceArgs, settingsConnection);
+        } catch (RuntimeException exception) {
+            serviceBinding = false;
+            showMessage("تعذر تشغيل خدمة Shizuku: " + exception.getMessage());
+        }
+    }
+
+    private void applyPendingClockFormat() {
+        if (systemSettingsService == null || pendingClockFormat == null) {
+            return;
+        }
+        String format = pendingClockFormat;
+        pendingClockFormat = null;
+        worker.execute(() -> {
+            try {
+                String result = systemSettingsService.setClockFormat(format);
+                runOnUiThread(() -> showMessage(result));
+            } catch (RemoteException exception) {
+                runOnUiThread(() -> showMessage(
+                        "فشل تعديل تنسيق الساعة عبر Shizuku: " + exception.getMessage()));
+            }
+        });
+    }
+
+    private void showStatusBarInfo() {
+        new AlertDialog.Builder(this)
+                .setTitle("شريط الحالة")
+                .setMessage("يمكن تغيير تنسيق الساعة 12/24 من وحدة «تنسيق الساعة». " +
+                        "تغيير موضع الساعة أو شكل الأيقونات أو ألوان شريط الحالة يحتاج " +
+                        "وحدة تعديل System UI بصلاحيات root وLSPosed؛ Shizuku عبر ADB لا يكفي.")
+                .setPositiveButton("فتح إعدادات الشاشة", (dialog, which) ->
+                        launchSettings(Settings.ACTION_DISPLAY_SETTINGS))
+                .setNegativeButton("حسنًا", null)
+                .show();
+    }
+
+    private void showVolumePanel() {
+        AudioManager audio = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if (audio == null) {
+            showMessage("تعذر الوصول إلى إعدادات الصوت في هذا الجهاز.");
+            return;
+        }
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(22), dp(8), dp(22), dp(4));
+        addVolumeSlider(content, audio, "الوسائط", AudioManager.STREAM_MUSIC);
+        addVolumeSlider(content, audio, "نغمة الرنين", AudioManager.STREAM_RING);
+        addVolumeSlider(content, audio, "المنبّه", AudioManager.STREAM_ALARM);
+        new AlertDialog.Builder(this)
+                .setTitle("لوحة الصوت")
+                .setView(content)
+                .setPositiveButton("تم", null)
+                .show();
+    }
+
+    private void addVolumeSlider(LinearLayout container, AudioManager audio,
+                                 String label, int stream) {
+        TextView title = text(label, 15, Color.WHITE, false);
+        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        titleParams.topMargin = dp(12);
+        container.addView(title, titleParams);
+
+        SeekBar slider = new SeekBar(this);
+        slider.setMax(audio.getStreamMaxVolume(stream));
+        slider.setProgress(audio.getStreamVolume(stream));
+        slider.setProgressTintList(android.content.res.ColorStateList.valueOf(ACCENT));
+        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser) {
+                    audio.setStreamVolume(stream, progress, 0);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+            }
+        });
+        container.addView(slider);
+    }
+
+    private void openNotificationSettings() {
+        launchSettings(Settings.ACTION_NOTIFICATION_SETTINGS);
+    }
+
+    private void launchSettings(String action) {
+        try {
+            startActivity(new Intent(action));
+        } catch (ActivityNotFoundException exception) {
+            showMessage("إعداد النظام المطلوب غير متاح على هذا الجهاز.");
+        }
+    }
+
+    private void showShizukuHelp() {
+        new AlertDialog.Builder(this)
+                .setTitle("يلزم تشغيل Shizuku")
+                .setMessage("ثبّت Shizuku وشغّله من Wireless debugging، ثم ارجع إلى Hyper Lock " +
+                        "ووافق على طلب الصلاحية. تشغيل Shizuku عبر ADB يتوقف بعد إعادة تشغيل الهاتف.")
+                .setPositiveButton("فتح Shizuku", (dialog, which) -> {
+                    Intent launch = getPackageManager()
+                            .getLaunchIntentForPackage("moe.shizuku.privileged.api");
+                    if (launch != null) {
+                        startActivity(launch);
+                    } else {
+                        openUrl("https://shizuku.rikka.app/download/");
+                    }
+                })
+                .setNegativeButton("حسنًا", null)
+                .show();
+    }
+
+    private void openUrl(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
+        } catch (ActivityNotFoundException exception) {
+            showMessage("تعذر فتح رابط التنزيل.");
+        }
+    }
+
+    private void showMessage(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 
     private TextView text(String value, int sizeSp, int color, boolean bold) {
@@ -209,29 +378,7 @@ public class MainActivity extends Activity {
         return view;
     }
 
-    private GradientDrawable rounded(int color, int radiusDp) {
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(color);
-        drawable.setCornerRadius(dp(radiusDp));
-        return drawable;
-    }
-
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
-    }
-
-    private static final class Module {
-        final String name;
-        final String icon;
-        final int iconColor;
-        final String packageName;
-        boolean installed;
-
-        Module(String name, String icon, int iconColor, String packageName) {
-            this.name = name;
-            this.icon = icon;
-            this.iconColor = iconColor;
-            this.packageName = packageName;
-        }
     }
 }
