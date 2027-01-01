@@ -6,21 +6,17 @@ access to supported system customization controls.
 
 ## Current modules
 
-- **Clock format:** apply 12-hour, 24-hour, or system-default time format with
-  Shizuku (ADB or root backend).
+- **Clock format:** opens Android date and time settings, where the user can
+  choose 12-hour or 24-hour time.
 - **Status bar:** explains which controls Android exposes and opens display
   settings. Changing System UI icon layout, colors, or clock position requires
-  root and an LSPosed module; Shizuku alone cannot do this.
+  modifying the device system; a regular app cannot do this.
 - **Sound panel:** control media, ringtone, and alarm volume from Hyper Lock.
   Android does not allow an ordinary app to replace the system volume panel.
 - **Notification history:** opens the Android notification settings page.
 
-## Shizuku setup
-
-Install and start Shizuku using Wireless debugging, open the clock-format
-module, and grant Hyper Lock permission when prompted. On non-rooted devices,
-Shizuku must be restarted after reboot. If Shizuku is unavailable, the volume
-controls and Android settings shortcuts still work.
+Hyper Lock requires no special setup. Android opens its own date/time settings
+for clock format changes and keeps control of System UI.
 
 ## Build
 

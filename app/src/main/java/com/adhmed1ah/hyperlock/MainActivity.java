@@ -1,19 +1,13 @@
 package com.adhmed1ah.hyperlock;
 
-import static android.content.pm.PackageManager.PERMISSION_GRANTED;
-
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
-import android.content.ComponentName;
 import android.content.Intent;
-import android.content.ServiceConnection;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.media.AudioManager;
 import android.os.Bundle;
-import android.os.IBinder;
-import android.os.RemoteException;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
@@ -26,96 +20,19 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-
-import rikka.shizuku.Shizuku;
-
 public class MainActivity extends Activity {
     private static final int BACKGROUND = Color.rgb(17, 17, 17);
     private static final int SURFACE = Color.rgb(31, 31, 31);
     private static final int MUTED = Color.rgb(166, 166, 166);
     private static final int ACCENT = Color.rgb(183, 243, 107);
-    private static final int SHIZUKU_PERMISSION_REQUEST = 701;
-
-    private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private LinearLayout moduleContainer;
-    private ISystemSettingsService systemSettingsService;
-    private String pendingClockFormat;
-    private boolean serviceBinding;
-
-    private final Shizuku.OnRequestPermissionResultListener permissionListener =
-            (requestCode, grantResult) -> {
-                if (requestCode != SHIZUKU_PERMISSION_REQUEST) {
-                    return;
-                }
-                if (grantResult == PERMISSION_GRANTED) {
-                    bindSettingsService();
-                } else {
-                    showMessage("لم تمنح Hyper Lock صلاحية Shizuku.");
-                }
-            };
-
-    private final ServiceConnection settingsConnection = new ServiceConnection() {
-        @Override
-        public void onServiceConnected(ComponentName name, IBinder binder) {
-            systemSettingsService = ISystemSettingsService.Stub.asInterface(binder);
-            serviceBinding = false;
-            applyPendingClockFormat();
-        }
-
-        @Override
-        public void onServiceDisconnected(ComponentName name) {
-            systemSettingsService = null;
-            serviceBinding = false;
-        }
-    };
-
-    private final Shizuku.OnBinderDeadListener binderDeadListener = () -> {
-        systemSettingsService = null;
-        serviceBinding = false;
-        runOnUiThread(() -> showMessage("Shizuku غير متصل. شغّله ثم أعد المحاولة."));
-    };
-
-    private final Shizuku.OnBinderReceivedListener binderReceivedListener = () -> {
-        if (pendingClockFormat != null) {
-            runOnUiThread(() -> requestClockFormat(pendingClockFormat));
-        }
-    };
-
-    private final Shizuku.UserServiceArgs settingsServiceArgs =
-            new Shizuku.UserServiceArgs(new ComponentName(
-                    BuildConfig.APPLICATION_ID, SystemSettingsService.class.getName()))
-                    .daemon(false)
-                    .processNameSuffix("settings")
-                    .debuggable(BuildConfig.DEBUG)
-                    .version(BuildConfig.VERSION_CODE);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(BACKGROUND);
         getWindow().setNavigationBarColor(BACKGROUND);
-        Shizuku.addRequestPermissionResultListener(permissionListener);
-        Shizuku.addBinderReceivedListenerSticky(binderReceivedListener);
-        Shizuku.addBinderDeadListener(binderDeadListener);
         renderScreen();
-    }
-
-    @Override
-    protected void onDestroy() {
-        Shizuku.removeRequestPermissionResultListener(permissionListener);
-        Shizuku.removeBinderReceivedListener(binderReceivedListener);
-        Shizuku.removeBinderDeadListener(binderDeadListener);
-        if (serviceBinding || systemSettingsService != null) {
-            try {
-                Shizuku.unbindUserService(settingsServiceArgs, settingsConnection, true);
-            } catch (RuntimeException exception) {
-                android.util.Log.w("HyperLock", "Could not stop the Shizuku service", exception);
-            }
-        }
-        worker.shutdownNow();
-        super.onDestroy();
     }
 
     private void renderScreen() {
@@ -131,16 +48,16 @@ public class MainActivity extends Activity {
         header.addView(title, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
-        Button help = new Button(this);
-        help.setText("↓");
-        help.setTextSize(30);
-        help.setTextColor(Color.WHITE);
-        help.setAllCaps(false);
-        help.setMinWidth(dp(52));
-        help.setBackgroundColor(Color.TRANSPARENT);
-        help.setContentDescription("تعليمات Shizuku");
-        header.addView(help);
-        help.setOnClickListener(view -> showShizukuHelp());
+        Button settings = new Button(this);
+        settings.setText("⚙");
+        settings.setTextSize(24);
+        settings.setTextColor(Color.WHITE);
+        settings.setAllCaps(false);
+        settings.setMinWidth(dp(52));
+        settings.setBackgroundColor(Color.TRANSPARENT);
+        settings.setContentDescription("إعداد التاريخ والوقت");
+        header.addView(settings);
+        settings.setOnClickListener(view -> openDateSettings());
         page.addView(header, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(86)));
 
@@ -152,9 +69,9 @@ public class MainActivity extends Activity {
         scroll.addView(list);
 
         addModule(list, "تنسيق الساعة", R.drawable.ic_clock_style,
-                "12 / 24 ساعة عبر Shizuku", this::showClockOptions);
+                "اختيار التنسيق من إعدادات Android", this::showClockOptions);
         addModule(list, "شريط الحالة", R.drawable.ic_status_bar,
-                "إعدادات النظام المتاحة دون root", this::showStatusBarInfo);
+                "فتح إعدادات الشاشة المتاحة", this::showStatusBarInfo);
         addModule(list, "لوحة الصوت", R.drawable.ic_sound_panel,
                 "تحكم فعلي بمستويات صوت الجهاز", this::showVolumePanel);
         addModule(list, "إشعارات Hyper Lock", R.drawable.ic_notification_history,
@@ -162,7 +79,7 @@ public class MainActivity extends Activity {
         page.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
-        TextView note = text("تخصيص شكل System UI يحتاج root وLSPosed",
+        TextView note = text("تغييرات System UI محمية بواسطة Android",
                 12, MUTED, false);
         note.setGravity(Gravity.CENTER);
         note.setPadding(dp(8), dp(12), dp(8), dp(6));
@@ -201,71 +118,28 @@ public class MainActivity extends Activity {
     }
 
     private void showClockOptions() {
-        String[] options = {"استخدام إعداد النظام", "تنسيق 12 ساعة", "تنسيق 24 ساعة"};
-        String[] values = {"auto", "12", "24"};
         new AlertDialog.Builder(this)
                 .setTitle("تنسيق الساعة")
-                .setItems(options, (dialog, which) -> requestClockFormat(values[which]))
+                .setMessage("اختيار 12 أو 24 ساعة يتم من إعداد التاريخ والوقت في Android.")
+                .setPositiveButton("فتح الإعدادات", (dialog, which) -> openDateSettings())
                 .setNegativeButton("إلغاء", null)
                 .show();
     }
 
-    private void requestClockFormat(String format) {
-        pendingClockFormat = format;
-        if (!Shizuku.pingBinder()) {
-            showShizukuHelp();
-            return;
-        }
+    private void openDateSettings() {
         try {
-            if (Shizuku.checkSelfPermission() == PERMISSION_GRANTED) {
-                bindSettingsService();
-            } else {
-                Shizuku.requestPermission(SHIZUKU_PERMISSION_REQUEST);
-            }
-        } catch (IllegalStateException | SecurityException exception) {
-            showMessage("تعذر الاتصال بـ Shizuku. تأكد من تشغيله ثم أعد المحاولة.");
+            startActivity(new Intent(Settings.ACTION_DATE_SETTINGS));
+        } catch (ActivityNotFoundException exception) {
+            showMessage("إعداد التاريخ والوقت غير متاح على هذا الجهاز.");
         }
-    }
-
-    private void bindSettingsService() {
-        if (pendingClockFormat == null || serviceBinding || systemSettingsService != null) {
-            if (systemSettingsService != null) {
-                applyPendingClockFormat();
-            }
-            return;
-        }
-        try {
-            serviceBinding = true;
-            Shizuku.bindUserService(settingsServiceArgs, settingsConnection);
-        } catch (RuntimeException exception) {
-            serviceBinding = false;
-            showMessage("تعذر تشغيل خدمة Shizuku: " + exception.getMessage());
-        }
-    }
-
-    private void applyPendingClockFormat() {
-        if (systemSettingsService == null || pendingClockFormat == null) {
-            return;
-        }
-        String format = pendingClockFormat;
-        pendingClockFormat = null;
-        worker.execute(() -> {
-            try {
-                String result = systemSettingsService.setClockFormat(format);
-                runOnUiThread(() -> showMessage(result));
-            } catch (RemoteException exception) {
-                runOnUiThread(() -> showMessage(
-                        "فشل تعديل تنسيق الساعة عبر Shizuku: " + exception.getMessage()));
-            }
-        });
     }
 
     private void showStatusBarInfo() {
         new AlertDialog.Builder(this)
                 .setTitle("شريط الحالة")
-                .setMessage("يمكن تغيير تنسيق الساعة 12/24 من وحدة «تنسيق الساعة». " +
-                        "تغيير موضع الساعة أو شكل الأيقونات أو ألوان شريط الحالة يحتاج " +
-                        "وحدة تعديل System UI بصلاحيات root وLSPosed؛ Shizuku عبر ADB لا يكفي.")
+                .setMessage("يمكن تغيير تنسيق الساعة من إعدادات التاريخ والوقت. " +
+                        "أما تغيير موضع الساعة أو شكل الأيقونات وألوانها فغير متاح " +
+                        "لتطبيق Android عادي دون تعديل نظام الجهاز.")
                 .setPositiveButton("فتح إعدادات الشاشة", (dialog, which) ->
                         launchSettings(Settings.ACTION_DISPLAY_SETTINGS))
                 .setNegativeButton("حسنًا", null)
@@ -338,32 +212,6 @@ public class MainActivity extends Activity {
             startActivity(new Intent(action));
         } catch (ActivityNotFoundException exception) {
             showMessage("إعداد النظام المطلوب غير متاح على هذا الجهاز.");
-        }
-    }
-
-    private void showShizukuHelp() {
-        new AlertDialog.Builder(this)
-                .setTitle("يلزم تشغيل Shizuku")
-                .setMessage("ثبّت Shizuku وشغّله من Wireless debugging، ثم ارجع إلى Hyper Lock " +
-                        "ووافق على طلب الصلاحية. تشغيل Shizuku عبر ADB يتوقف بعد إعادة تشغيل الهاتف.")
-                .setPositiveButton("فتح Shizuku", (dialog, which) -> {
-                    Intent launch = getPackageManager()
-                            .getLaunchIntentForPackage("moe.shizuku.privileged.api");
-                    if (launch != null) {
-                        startActivity(launch);
-                    } else {
-                        openUrl("https://shizuku.rikka.app/download/");
-                    }
-                })
-                .setNegativeButton("حسنًا", null)
-                .show();
-    }
-
-    private void openUrl(String url) {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
-        } catch (ActivityNotFoundException exception) {
-            showMessage("تعذر فتح رابط التنزيل.");
         }
     }
 
