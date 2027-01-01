@@ -25,6 +25,20 @@ access to supported system customization controls.
 Hyper Lock requires no special setup. Android opens its own date/time settings
 for clock format changes and keeps control of System UI.
 
+## App updates
+
+Hyper Lock checks GitHub Releases when opened (at most once a day) and can also
+check when the update button is tapped. Publish a release with a version tag
+higher than the installed app and attach the APK as `hyper-lock.apk`. The
+download appears in Android Downloads; opening it starts Android's installer,
+which requires user confirmation.
+
+Android updates the existing installation and keeps app data only when the new
+APK has the same package name and signing certificate as the installed APK.
+Use the same private release-signing key for every release; debug APKs produced
+on separate GitHub Actions runners do not share a signing key. Android does
+not allow an ordinary app to silently install its own updates.
+
 ## Build
 
 Open the project in Android Studio with Android SDK 35 installed, or run

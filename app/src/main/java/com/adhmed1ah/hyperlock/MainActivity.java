@@ -48,6 +48,17 @@ public class MainActivity extends Activity {
         header.addView(title, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
+        Button updates = new Button(this);
+        updates.setText("↻");
+        updates.setTextSize(24);
+        updates.setTextColor(Color.WHITE);
+        updates.setAllCaps(false);
+        updates.setMinWidth(dp(52));
+        updates.setBackgroundColor(Color.TRANSPARENT);
+        updates.setContentDescription("التحقق من التحديثات");
+        header.addView(updates);
+        updates.setOnClickListener(view -> AppUpdater.check(this, true));
+
         Button settings = new Button(this);
         settings.setText("⚙");
         settings.setTextSize(24);
@@ -115,6 +126,7 @@ public class MainActivity extends Activity {
         note.setPadding(dp(8), dp(12), dp(8), dp(6));
         page.addView(note);
         setContentView(page);
+        AppUpdater.check(this, false);
     }
 
     private void addModule(LinearLayout list, String title, int iconResource,
