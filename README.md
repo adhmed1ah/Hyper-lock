@@ -18,7 +18,9 @@ access to supported system customization controls.
   MultiStar, NavStar, NotiStar, RegiStar, EdgeLighting+, App Booster,
   Battery Guardian, Theme Park, Nice Catch, SoundAssistant, and many more
   entries shown in the reference. Each catalog entry opens a specialized
-  preview before offering an app-store search.
+  preview before offering an app-store search. LockStar opens its specified
+  APKMirror release page in the browser; Hyper Lock does not install APK files
+  automatically.
 
 Hyper Lock requires no special setup. Android opens its own date/time settings
 for clock format changes and keeps control of System UI.

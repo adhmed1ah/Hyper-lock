@@ -192,8 +192,16 @@ public class MainActivity extends Activity {
         content.addView(choiceRow("التطبيق الفعلي", "تثبيته من متجر التطبيقات"),
                 spacedRowParams(dp(8)));
 
-        Button openStore = actionButton("فتح متجر التطبيقات");
-        openStore.setOnClickListener(view -> openStoreSearch(title));
+        boolean hasApkMirrorPage = "LockStar".equals(title);
+        Button openStore = actionButton(hasApkMirrorPage
+                ? "فتح صفحة تنزيل LockStar" : "فتح متجر التطبيقات");
+        openStore.setOnClickListener(view -> {
+            if (hasApkMirrorPage) {
+                openUrl("https://www.apkmirror.com/apk/samsung-electronics-co-ltd/lockstar/samsung-lockstar-9-5-00-0-release/");
+            } else {
+                openStoreSearch(title);
+            }
+        });
         content.addView(openStore, spacedRowParams(dp(18)));
 
         LinearLayout page = new LinearLayout(this);
@@ -319,10 +327,18 @@ public class MainActivity extends Activity {
     private void openStoreSearch(String title) {
         Uri uri = Uri.parse("https://play.google.com/store/search?q="
                 + Uri.encode(title) + "&c=apps");
+        openUrl(uri);
+    }
+
+    private void openUrl(String url) {
+        openUrl(Uri.parse(url));
+    }
+
+    private void openUrl(Uri uri) {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri));
         } catch (ActivityNotFoundException exception) {
-            showMessage("تعذر فتح متجر التطبيقات.");
+            showMessage("تعذر فتح صفحة التنزيل.");
         }
     }
 
