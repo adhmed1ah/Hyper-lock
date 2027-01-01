@@ -1,21 +1,17 @@
 # Hyper Lock
 
-Hyper Lock is an Android app for finding and opening customization tools on
-Xiaomi, Redmi, and POCO devices. It provides a searchable catalog and reports
-availability based on whether each app can be launched on the current device.
+Hyper Lock is an Android app for finding and opening tools on Xiaomi, Redmi,
+and POCO devices. Its dark, scrollable module list uses colorful icon tiles
+and shows whether each app can be launched on the current device.
 
 ## Catalog
 
-- Themes
-- Security Center
-- System launcher
-- Gallery and file manager
-- Music and weather
+- Themes, Security Center, and System Launcher
+- Gallery, File Manager, Music, Weather, and Browser
+- Notes, Calculator, Recorder, Compass, ShareMe, and Mi Remote
 
-Search and category filters help find installed tools, and favorites are saved
-on the device. Availability is refreshed when returning to the app. Entries are
-opened only when their corresponding app is installed and launchable. The
-catalog deliberately does not include third-party download links.
+Tap an installed app to open it. Tap an unavailable entry or the download icon
+to search Google Play. Availability is refreshed when returning to the app.
 
 ## Build
 
