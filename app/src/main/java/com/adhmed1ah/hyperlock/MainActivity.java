@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
 
     private final Shizuku.OnBinderReceivedListener binderReceivedListener = () -> {
         if (pendingClockFormat != null) {
-            runOnUiThread(this::requestShizukuPermission);
+            runOnUiThread(() -> requestClockFormat(pendingClockFormat));
         }
     };
 
@@ -100,7 +100,6 @@ public class MainActivity extends Activity {
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener);
         Shizuku.addBinderDeadListener(binderDeadListener);
         renderScreen();
-        renderModules();
     }
 
     @Override
@@ -158,8 +157,8 @@ public class MainActivity extends Activity {
                 "إعدادات النظام المتاحة دون root", this::showStatusBarInfo);
         addModule(list, "لوحة الصوت", R.drawable.ic_sound_panel,
                 "تحكم فعلي بمستويات صوت الجهاز", this::showVolumePanel);
-        addModule(list, "سجل الإشعارات", R.drawable.ic_notification_history,
-                "فتح إعدادات الإشعارات في Android", this::openNotificationSettings);
+        addModule(list, "إشعارات Hyper Lock", R.drawable.ic_notification_history,
+                "إعدادات إشعارات التطبيق", this::openNotificationSettings);
         page.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
@@ -325,7 +324,13 @@ public class MainActivity extends Activity {
     }
 
     private void openNotificationSettings() {
-        launchSettings(Settings.ACTION_NOTIFICATION_SETTINGS);
+        Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException exception) {
+            showMessage("إعدادات إشعارات التطبيق غير متاحة على هذا الجهاز.");
+        }
     }
 
     private void launchSettings(String action) {
