@@ -156,11 +156,7 @@ public class MainActivity extends Activity {
         row.setMinimumHeight(dp(104));
         row.setPadding(dp(14), dp(10), dp(14), dp(10));
 
-        TextView icon = text(glyph, 22, Color.WHITE, true);
-        icon.setGravity(Gravity.CENTER);
-        icon.setBackground(rounded(iconColor, 22));
-        icon.setShadowLayer(dp(2), 0, dp(1),
-                Color.argb(70, 0, 0, 0));
+        CatalogIconView icon = new CatalogIconView(this, title, iconColor);
         row.addView(icon, new LinearLayout.LayoutParams(dp(68), dp(68)));
 
         LinearLayout labels = new LinearLayout(this);
