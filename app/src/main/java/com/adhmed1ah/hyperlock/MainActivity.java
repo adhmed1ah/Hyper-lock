@@ -169,8 +169,115 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
         row.setContentDescription(title);
-        row.setOnClickListener(view -> openStoreSearch(title));
+        row.setOnClickListener(view -> showCatalogDetail(title, iconColor));
         list.addView(row);
+    }
+
+    private void showCatalogDetail(String title, int iconColor) {
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(20), dp(8), dp(20), dp(14));
+
+        CatalogPreviewView preview = new CatalogPreviewView(this, title, iconColor);
+        LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        previewParams.bottomMargin = dp(14);
+        content.addView(preview, previewParams);
+
+        content.addView(choiceRow("وضع الوحدة", catalogMode(title)),
+                spacedRowParams(dp(8)));
+        content.addView(choiceRow("المعاينة", "واجهة أصلية داخل Hyper Lock"),
+                spacedRowParams(dp(8)));
+        content.addView(choiceRow("التطبيق الفعلي", "تثبيته من متجر التطبيقات"),
+                spacedRowParams(dp(8)));
+
+        Button openStore = actionButton("فتح متجر التطبيقات");
+        openStore.setOnClickListener(view -> openStoreSearch(title));
+        content.addView(openStore, spacedRowParams(dp(18)));
+
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(16), dp(10), dp(16), dp(12));
+        page.setBackgroundColor(BACKGROUND);
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setMinimumHeight(dp(80));
+
+        CatalogIconView icon = new CatalogIconView(this, title, iconColor);
+        header.addView(icon, new LinearLayout.LayoutParams(dp(58), dp(58)));
+
+        LinearLayout heading = new LinearLayout(this);
+        heading.setOrientation(LinearLayout.VERTICAL);
+        heading.setPadding(dp(14), 0, dp(8), 0);
+        heading.addView(text(title, 23, Color.WHITE, true));
+        heading.addView(text(catalogSubtitle(title), 12, MUTED, false));
+        header.addView(heading, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+
+        Button back = new Button(this);
+        back.setText("←");
+        back.setTextSize(24);
+        back.setTextColor(Color.WHITE);
+        back.setAllCaps(false);
+        back.setBackgroundColor(Color.TRANSPARENT);
+        back.setMinWidth(dp(48));
+        back.setContentDescription("العودة");
+        back.setOnClickListener(view -> renderScreen());
+        header.addView(back);
+        page.addView(header);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.addView(content);
+        page.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        setContentView(page);
+    }
+
+    private String catalogMode(String title) {
+        if (title.contains("Battery") || title.contains("Thermal")
+                || title.contains("Memory")) {
+            return "مراقبة وحماية";
+        }
+        if (title.contains("Lock") || title.contains("Clock")
+                || title.contains("Face")) {
+            return "تخصيص الشاشة";
+        }
+        if (title.contains("Lighting") || title.contains("Edge")
+                || title.contains("touch")) {
+            return "إضاءة وحركة";
+        }
+        if (title.contains("Shot") || title.contains("Camera")) {
+            return "التقاط وتحكم";
+        }
+        if (title.contains("Sound") || title.contains("Assistant")) {
+            return "صوت وإشعارات";
+        }
+        return "تخصيص وميزات";
+    }
+
+    private String catalogSubtitle(String title) {
+        if (title.contains("Battery")) {
+            return "معاينة حالة البطارية والصحة";
+        }
+        if (title.contains("Lock") || title.contains("Clock")) {
+            return "معاينة قوالب الساعة وشاشة القفل";
+        }
+        if (title.contains("Lighting")) {
+            return "معاينة الإضاءة والتأثيرات الجانبية";
+        }
+        if (title.contains("Home") || title.contains("Nav")) {
+            return "معاينة أزرار التنقل والشاشة الرئيسية";
+        }
+        if (title.contains("Noti")) {
+            return "معاينة بطاقات الإشعارات";
+        }
+        if (title.contains("Sound")) {
+            return "معاينة مستويات الصوت والمساعد";
+        }
+        return "معاينة مخصصة لكل وحدة";
     }
 
     private void showClockOptions() {
