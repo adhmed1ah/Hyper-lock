@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.media.AudioManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
@@ -75,6 +76,36 @@ public class MainActivity extends Activity {
                 "تحكم فعلي بمستويات صوت الجهاز", this::showVolumePanel);
         addModule(list, "إشعارات Hyper Lock", R.drawable.ic_notification_history,
                 "إعدادات إشعارات التطبيق", this::openNotificationSettings);
+
+        addCatalogIcon(list, "LockStar", "12", 0xFF4A58DA);
+        addCatalogIcon(list, "QuickStar", "◷", 0xFF176F7A);
+        addCatalogIcon(list, "Routines+", "✓", 0xFF5E43D3);
+        addCatalogIcon(list, "ClockFace", "▣", 0xFF3D5ED4);
+        addCatalogIcon(list, "MultiStar", "▥", 0xFF2DAD6D);
+        addCatalogIcon(list, "NavStar", "⇧", 0xFF126FD1);
+        addCatalogIcon(list, "Nice Shot", "◎", 0xFF1DB3AE);
+        addCatalogIcon(list, "Home Up", "⌂", 0xFF4771DA);
+        addCatalogIcon(list, "NotiStar", "▤", 0xFFE35E76);
+        addCatalogIcon(list, "RegiStar", "✦", 0xFF3A77D8);
+        addCatalogIcon(list, "EdgeLighting+", "✷", 0xFF7771E8);
+        addCatalogIcon(list, "App Booster", "↗", 0xFFE7A832);
+        addCatalogIcon(list, "Battery Guardian", "◆", 0xFF8063C9);
+        addCatalogIcon(list, "Battery Tracker", "ϟ", 0xFF4EB2BC);
+        addCatalogIcon(list, "Thermal Guardian", "♨", 0xFFF08B54);
+        addCatalogIcon(list, "Memory Guardian", "◉", 0xFF5D85D8);
+        addCatalogIcon(list, "Media File Guardian", "▰", 0xFF36A06B);
+        addCatalogIcon(list, "Good Guardians", "●", 0xFFE6E9EC);
+        addCatalogIcon(list, "Good Guardians Agent", "●", 0xFFE6E9EC);
+        addCatalogIcon(list, "Theme Park", "P", 0xFFDD6B58);
+        addCatalogIcon(list, "Nice Catch", "✓", 0xFF29A875);
+        addCatalogIcon(list, "One Hand Operation+", "◫", 0xFFB25CBE);
+        addCatalogIcon(list, "Edge touch", "▯", 0xFF32A99C);
+        addCatalogIcon(list, "SoundAssistant", "≡", 0xFF7B68DD);
+        addCatalogIcon(list, "Wonderland", "⌂", 0xFF79A7EC);
+        addCatalogIcon(list, "KeysCafe", "▦", 0xFFCC61C0);
+        addCatalogIcon(list, "Pentastic", "✎", 0xFF9A67C7);
+        addCatalogIcon(list, "Good Lock", "▢", 0xFFDB3B72);
+        addCatalogIcon(list, "Camera Assistant", "◉", 0xFF4A85D9);
         page.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
@@ -116,6 +147,36 @@ public class MainActivity extends Activity {
         list.addView(row);
     }
 
+    private void addCatalogIcon(LinearLayout list, String title, String glyph,
+                                int iconColor) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        row.setMinimumHeight(dp(104));
+        row.setPadding(dp(14), dp(10), dp(14), dp(10));
+
+        TextView icon = text(glyph, 22, Color.WHITE, true);
+        icon.setGravity(Gravity.CENTER);
+        icon.setBackground(rounded(iconColor, 22));
+        icon.setShadowLayer(dp(2), 0, dp(1),
+                Color.argb(70, 0, 0, 0));
+        row.addView(icon, new LinearLayout.LayoutParams(dp(68), dp(68)));
+
+        LinearLayout labels = new LinearLayout(this);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        labels.setPadding(dp(18), 0, 0, 0);
+        labels.addView(text(title, 18, Color.WHITE, false));
+        labels.addView(text("فتح أو البحث عن الوحدة",
+                12, MUTED, false));
+        row.addView(labels, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+
+        row.setContentDescription(title);
+        row.setOnClickListener(view -> openStoreSearch(title));
+        list.addView(row);
+    }
+
     private void showClockOptions() {
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -149,6 +210,16 @@ public class MainActivity extends Activity {
             startActivity(new Intent(Settings.ACTION_DATE_SETTINGS));
         } catch (ActivityNotFoundException exception) {
             showMessage("إعداد التاريخ والوقت غير متاح على هذا الجهاز.");
+        }
+    }
+
+    private void openStoreSearch(String title) {
+        Uri uri = Uri.parse("https://play.google.com/store/search?q="
+                + Uri.encode(title) + "&c=apps");
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (ActivityNotFoundException exception) {
+            showMessage("تعذر فتح متجر التطبيقات.");
         }
     }
 

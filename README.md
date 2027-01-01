@@ -14,6 +14,10 @@ access to supported system customization controls.
 - **Sound panel:** control media, ringtone, and alarm volume from Hyper Lock.
   Android does not allow an ordinary app to replace the system volume panel.
 - **Notification history:** opens the Android notification settings page.
+- **Fine Lock catalog:** includes LockStar, QuickStar, Routines+, ClockFace,
+  MultiStar, NavStar, NotiStar, RegiStar, EdgeLighting+, App Booster,
+  Battery Guardian, Theme Park, Nice Catch, SoundAssistant, and many more
+  entries shown in the reference. Catalog entries open an app-store search.
 
 Hyper Lock requires no special setup. Android opens its own date/time settings
 for clock format changes and keeps control of System UI.
