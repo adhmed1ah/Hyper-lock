@@ -7,8 +7,8 @@ access to supported system customization controls.
 ## Current modules
 
 - **Clock format:** opens Android date and time settings, where the user can
-  choose 12-hour or 24-hour time.
-- **Status bar:** explains which controls Android exposes and opens display
+  choose 12-hour or 24-hour time. Each module has a dedicated preview screen.
+- **Status bar:** shows a styled preview and explains which controls Android exposes; opens display
   settings. Changing System UI icon layout, colors, or clock position requires
   modifying the device system; a regular app cannot do this.
 - **Sound panel:** control media, ringtone, and alarm volume from Hyper Lock.

@@ -1,7 +1,6 @@
 package com.adhmed1ah.hyperlock;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
@@ -118,12 +117,31 @@ public class MainActivity extends Activity {
     }
 
     private void showClockOptions() {
-        new AlertDialog.Builder(this)
-                .setTitle("تنسيق الساعة")
-                .setMessage("اختيار 12 أو 24 ساعة يتم من إعداد التاريخ والوقت في Android.")
-                .setPositiveButton("فتح الإعدادات", (dialog, which) -> openDateSettings())
-                .setNegativeButton("إلغاء", null)
-                .show();
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(20), dp(8), dp(20), dp(14));
+
+        LinearLayout preview = new LinearLayout(this);
+        preview.setOrientation(LinearLayout.VERTICAL);
+        preview.setGravity(Gravity.CENTER);
+        preview.setMinimumHeight(dp(170));
+        preview.setBackground(rounded(Color.rgb(25, 35, 58), 24));
+        preview.addView(text("12:45", 46, Color.WHITE, true));
+        preview.addView(text("معاينة الساعة", 13, Color.rgb(177, 194, 230), false));
+        content.addView(preview);
+
+        content.addView(text("تنسيق الساعة", 18, Color.WHITE, true),
+                spacedRowParams(dp(18)));
+        content.addView(choiceRow("12 ساعة", "12:45 صباحًا"),
+                spacedRowParams(dp(8)));
+        content.addView(choiceRow("24 ساعة", "12:45"),
+                spacedRowParams(dp(8)));
+
+        Button openSettings = actionButton("فتح إعدادات التاريخ والوقت");
+        openSettings.setOnClickListener(view -> openDateSettings());
+        content.addView(openSettings, spacedRowParams(dp(18)));
+        showDetail("تنسيق الساعة", R.drawable.ic_clock_style,
+                "اختر شكل وقت النظام من إعدادات Android", content);
     }
 
     private void openDateSettings() {
@@ -135,15 +153,36 @@ public class MainActivity extends Activity {
     }
 
     private void showStatusBarInfo() {
-        new AlertDialog.Builder(this)
-                .setTitle("شريط الحالة")
-                .setMessage("يمكن تغيير تنسيق الساعة من إعدادات التاريخ والوقت. " +
-                        "أما تغيير موضع الساعة أو شكل الأيقونات وألوانها فغير متاح " +
-                        "لتطبيق Android عادي دون تعديل نظام الجهاز.")
-                .setPositiveButton("فتح إعدادات الشاشة", (dialog, which) ->
-                        launchSettings(Settings.ACTION_DISPLAY_SETTINGS))
-                .setNegativeButton("حسنًا", null)
-                .show();
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(20), dp(8), dp(20), dp(14));
+
+        LinearLayout preview = new LinearLayout(this);
+        preview.setOrientation(LinearLayout.HORIZONTAL);
+        preview.setGravity(Gravity.CENTER_VERTICAL);
+        preview.setMinimumHeight(dp(92));
+        preview.setPadding(dp(18), 0, dp(18), 0);
+        preview.setBackground(rounded(Color.rgb(18, 52, 49), 22));
+        preview.addView(text("12:45", 16, Color.WHITE, true),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        preview.addView(text("Wi-Fi  4G  ▰", 14, Color.rgb(177, 245, 222), true));
+        content.addView(preview);
+
+        content.addView(text("خيارات متاحة", 18, Color.WHITE, true),
+                spacedRowParams(dp(18)));
+        content.addView(choiceRow("تنسيق الساعة", "12 / 24 ساعة"),
+                spacedRowParams(dp(8)));
+        content.addView(choiceRow("شاشة القفل", "إعدادات العرض"),
+                spacedRowParams(dp(8)));
+        content.addView(choiceRow("System UI", "يحتاج تعديل النظام"),
+                spacedRowParams(dp(8)));
+
+        Button openSettings = actionButton("فتح إعدادات الشاشة");
+        openSettings.setOnClickListener(view ->
+                launchSettings(Settings.ACTION_DISPLAY_SETTINGS));
+        content.addView(openSettings, spacedRowParams(dp(18)));
+        showDetail("شريط الحالة", R.drawable.ic_status_bar,
+                "معاينة وتوجيهات لاستخدام إعدادات النظام المتاحة", content);
     }
 
     private void showVolumePanel() {
@@ -155,15 +194,23 @@ public class MainActivity extends Activity {
 
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(22), dp(8), dp(22), dp(4));
+        content.setPadding(dp(20), dp(8), dp(20), dp(14));
+
+        LinearLayout preview = new LinearLayout(this);
+        preview.setOrientation(LinearLayout.VERTICAL);
+        preview.setGravity(Gravity.CENTER);
+        preview.setMinimumHeight(dp(150));
+        preview.setBackground(rounded(Color.rgb(45, 34, 92), 24));
+        preview.addView(text("الصوت", 28, Color.WHITE, true));
+        preview.addView(text("اضبط مستوى الوسائط والتنبيهات", 13,
+                Color.rgb(205, 194, 238), false));
+        content.addView(preview);
+
         addVolumeSlider(content, audio, "الوسائط", AudioManager.STREAM_MUSIC);
         addVolumeSlider(content, audio, "نغمة الرنين", AudioManager.STREAM_RING);
         addVolumeSlider(content, audio, "المنبّه", AudioManager.STREAM_ALARM);
-        new AlertDialog.Builder(this)
-                .setTitle("لوحة الصوت")
-                .setView(content)
-                .setPositiveButton("تم", null)
-                .show();
+        showDetail("لوحة الصوت", R.drawable.ic_sound_panel,
+                "مستويات الصوت الفعلية للجهاز", content);
     }
 
     private void addVolumeSlider(LinearLayout container, AudioManager audio,
@@ -198,13 +245,45 @@ public class MainActivity extends Activity {
     }
 
     private void openNotificationSettings() {
-        Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
-        try {
-            startActivity(intent);
-        } catch (ActivityNotFoundException exception) {
-            showMessage("إعدادات إشعارات التطبيق غير متاحة على هذا الجهاز.");
-        }
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(20), dp(8), dp(20), dp(14));
+
+        LinearLayout preview = new LinearLayout(this);
+        preview.setOrientation(LinearLayout.HORIZONTAL);
+        preview.setGravity(Gravity.CENTER_VERTICAL);
+        preview.setMinimumHeight(dp(118));
+        preview.setPadding(dp(16), dp(10), dp(16), dp(10));
+        preview.setBackground(rounded(Color.rgb(77, 31, 57), 24));
+        preview.addView(text("H", 22, Color.WHITE, true),
+                new LinearLayout.LayoutParams(dp(46), dp(46)));
+        LinearLayout notificationText = new LinearLayout(this);
+        notificationText.setOrientation(LinearLayout.VERTICAL);
+        notificationText.setPadding(dp(14), 0, 0, 0);
+        notificationText.addView(text("Hyper Lock", 16, Color.WHITE, true));
+        notificationText.addView(text("معاينة إشعار داخل التطبيق", 13,
+                Color.rgb(225, 192, 211), false));
+        preview.addView(notificationText);
+        content.addView(preview);
+
+        content.addView(choiceRow("إشعارات التطبيق", "مفعّلة أو موقوفة"),
+                spacedRowParams(dp(18)));
+        content.addView(choiceRow("الصوت والاهتزاز", "حسب إعدادات Android"),
+                spacedRowParams(dp(8)));
+
+        Button openSettings = actionButton("فتح إعدادات الإشعارات");
+        openSettings.setOnClickListener(view -> {
+            Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+            try {
+                startActivity(intent);
+            } catch (ActivityNotFoundException exception) {
+                showMessage("إعدادات إشعارات التطبيق غير متاحة على هذا الجهاز.");
+            }
+        });
+        content.addView(openSettings, spacedRowParams(dp(18)));
+        showDetail("الإشعارات", R.drawable.ic_notification_history,
+                "معاينة وإعدادات إشعارات Hyper Lock", content);
     }
 
     private void launchSettings(String action) {
@@ -217,6 +296,88 @@ public class MainActivity extends Activity {
 
     private void showMessage(String message) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+
+    private void showDetail(String title, int iconResource, String subtitle,
+                            View content) {
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(16), dp(10), dp(16), dp(12));
+        page.setBackgroundColor(BACKGROUND);
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setMinimumHeight(dp(80));
+
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(iconResource);
+        header.addView(icon, new LinearLayout.LayoutParams(dp(58), dp(58)));
+
+        LinearLayout heading = new LinearLayout(this);
+        heading.setOrientation(LinearLayout.VERTICAL);
+        heading.setPadding(dp(14), 0, dp(8), 0);
+        heading.addView(text(title, 24, Color.WHITE, true));
+        heading.addView(text(subtitle, 12, MUTED, false));
+        header.addView(heading, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+
+        Button back = new Button(this);
+        back.setText("←");
+        back.setTextSize(24);
+        back.setTextColor(Color.WHITE);
+        back.setAllCaps(false);
+        back.setBackgroundColor(Color.TRANSPARENT);
+        back.setMinWidth(dp(48));
+        back.setContentDescription("العودة");
+        back.setOnClickListener(view -> renderScreen());
+        header.addView(back);
+        page.addView(header);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.addView(content);
+        page.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        setContentView(page);
+    }
+
+    private LinearLayout choiceRow(String title, String value) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(dp(64));
+        row.setPadding(dp(16), dp(10), dp(16), dp(10));
+        row.setBackground(rounded(SURFACE, 18));
+
+        row.addView(text(title, 15, Color.WHITE, false),
+                new LinearLayout.LayoutParams(0,
+                        ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        row.addView(text(value, 12, MUTED, false));
+        return row;
+    }
+
+    private Button actionButton(String label) {
+        Button button = new Button(this);
+        button.setText(label);
+        button.setTextSize(14);
+        button.setAllCaps(false);
+        button.setTextColor(BACKGROUND);
+        button.setBackground(rounded(ACCENT, 16));
+        return button;
+    }
+
+    private LinearLayout.LayoutParams spacedRowParams(int topDp) {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = dp(topDp);
+        return params;
+    }
+
+    private android.graphics.drawable.GradientDrawable rounded(int color, int radiusDp) {
+        android.graphics.drawable.GradientDrawable drawable =
+                new android.graphics.drawable.GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(dp(radiusDp));
+        return drawable;
     }
 
     private TextView text(String value, int sizeSp, int color, boolean bold) {
