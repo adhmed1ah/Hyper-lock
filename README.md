@@ -1,17 +1,22 @@
 # Hyper Lock
 
-Hyper Lock is an Android app for finding and opening tools on Xiaomi, Redmi,
-and POCO devices. Its dark, scrollable module list uses colorful icon tiles
-and shows whether each app can be launched on the current device.
+Hyper Lock is an Android app for Xiaomi, Redmi, and POCO devices. Its dark,
+scrollable module list uses original colorful icon tiles and gives direct
+access to supported system customization controls.
 
-## Catalog
+## Current modules
 
-- Themes, Security Center, and System Launcher
-- Gallery, File Manager, Music, Weather, and Browser
-- Notes, Calculator, Recorder, Compass, ShareMe, and Mi Remote
+- **Clock format:** opens Android date and time settings, where the user can
+  choose 12-hour or 24-hour time. Each module has a dedicated preview screen.
+- **Status bar:** shows a styled preview and explains which controls Android exposes; opens display
+  settings. Changing System UI icon layout, colors, or clock position requires
+  modifying the device system; a regular app cannot do this.
+- **Sound panel:** control media, ringtone, and alarm volume from Hyper Lock.
+  Android does not allow an ordinary app to replace the system volume panel.
+- **Notification history:** opens the Android notification settings page.
 
-Tap an installed app to open it. Tap an unavailable entry or the download icon
-to search Google Play. Availability is refreshed when returning to the app.
+Hyper Lock requires no special setup. Android opens its own date/time settings
+for clock format changes and keeps control of System UI.
 
 ## Build
 
