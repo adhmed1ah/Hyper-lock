@@ -1,8 +1,8 @@
 # Hyper Lock
 
-Hyper Lock is an Android app for Xiaomi, Redmi, and POCO devices. Its dark,
-scrollable module list uses original colorful icon tiles and gives direct
-access to supported system customization controls.
+Hyper Lock is an Android app for Xiaomi, Redmi, and POCO devices. It opens with
+a custom pastel violet-and-blue lock splash screen, followed by a searchable,
+light-themed module list with original colorful icon tiles.
 
 ## Current modules
 

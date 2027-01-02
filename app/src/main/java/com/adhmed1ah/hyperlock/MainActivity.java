@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.media.AudioManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.Editable;
@@ -24,19 +25,37 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
-    private static final int BACKGROUND = Color.rgb(17, 17, 17);
-    private static final int SURFACE = Color.rgb(31, 31, 31);
-    private static final int MUTED = Color.rgb(166, 166, 166);
-    private static final int ACCENT = Color.rgb(183, 243, 107);
+    private static final int BACKGROUND = Color.rgb(246, 246, 255);
+    private static final int SURFACE = Color.rgb(255, 255, 255);
+    private static final int MUTED = Color.rgb(102, 108, 132);
+    private static final int ACCENT = Color.rgb(84, 69, 244);
     private LinearLayout moduleContainer;
     private TextView emptySearchResult;
+    private boolean splashShown;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(BACKGROUND);
         getWindow().setNavigationBarColor(BACKGROUND);
-        renderScreen();
+        int systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            systemUiVisibility |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        }
+        getWindow().getDecorView().setSystemUiVisibility(systemUiVisibility);
+        showBrandSplash();
+    }
+
+    private void showBrandSplash() {
+        splashShown = true;
+        BrandSplashView splash = new BrandSplashView(this);
+        setContentView(splash);
+        splash.postDelayed(() -> {
+            if (!isFinishing() && splashShown) {
+                splashShown = false;
+                renderScreen();
+            }
+        }, 1700);
     }
 
     private void renderScreen() {
@@ -50,7 +69,7 @@ public class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout titleBlock = new LinearLayout(this);
         titleBlock.setOrientation(LinearLayout.VERTICAL);
-        titleBlock.addView(text("Hyper Lock", 28, Color.WHITE, true));
+        titleBlock.addView(text("Hyper Lock", 28, Color.rgb(31, 35, 57), true));
         titleBlock.addView(text("تخصيص هاتفك، وحدةً بعد وحدة", 13, MUTED, false));
         header.addView(titleBlock, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -58,7 +77,7 @@ public class MainActivity extends Activity {
         Button updates = new Button(this);
         updates.setText("↻");
         updates.setTextSize(24);
-        updates.setTextColor(Color.WHITE);
+        updates.setTextColor(Color.rgb(52, 56, 91));
         updates.setAllCaps(false);
         updates.setMinWidth(dp(52));
         updates.setBackgroundColor(Color.TRANSPARENT);
@@ -69,7 +88,7 @@ public class MainActivity extends Activity {
         Button settings = new Button(this);
         settings.setText("⚙");
         settings.setTextSize(24);
-        settings.setTextColor(Color.WHITE);
+        settings.setTextColor(Color.rgb(52, 56, 91));
         settings.setAllCaps(false);
         settings.setMinWidth(dp(52));
         settings.setBackgroundColor(Color.TRANSPARENT);
@@ -82,7 +101,7 @@ public class MainActivity extends Activity {
         EditText search = new EditText(this);
         search.setSingleLine(true);
         search.setTextSize(15);
-        search.setTextColor(Color.WHITE);
+        search.setTextColor(Color.rgb(31, 35, 57));
         search.setHintTextColor(MUTED);
         search.setHint("ابحث عن وحدة");
         search.setPadding(dp(16), 0, dp(16), 0);
@@ -224,7 +243,7 @@ public class MainActivity extends Activity {
         LinearLayout labels = new LinearLayout(this);
         labels.setOrientation(LinearLayout.VERTICAL);
         labels.setPadding(dp(14), 0, 0, 0);
-        labels.addView(text(title, 17, Color.WHITE, true));
+        labels.addView(text(title, 17, Color.rgb(31, 35, 57), true));
         TextView detail = text(subtitle, 12, MUTED, false);
         LinearLayout.LayoutParams detailParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -255,7 +274,7 @@ public class MainActivity extends Activity {
         LinearLayout labels = new LinearLayout(this);
         labels.setOrientation(LinearLayout.VERTICAL);
         labels.setPadding(dp(14), 0, 0, 0);
-        labels.addView(text(title, 17, Color.WHITE, true));
+        labels.addView(text(title, 17, Color.rgb(31, 35, 57), true));
         labels.addView(text("معاينة وتفاصيل الوحدة",
                 12, MUTED, false));
         row.addView(labels, new LinearLayout.LayoutParams(0,
@@ -320,7 +339,7 @@ public class MainActivity extends Activity {
         LinearLayout heading = new LinearLayout(this);
         heading.setOrientation(LinearLayout.VERTICAL);
         heading.setPadding(dp(14), 0, dp(8), 0);
-        heading.addView(text(title, 23, Color.WHITE, true));
+        heading.addView(text(title, 23, Color.rgb(31, 35, 57), true));
         heading.addView(text(catalogSubtitle(title), 12, MUTED, false));
         header.addView(heading, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -328,7 +347,7 @@ public class MainActivity extends Activity {
         Button back = new Button(this);
         back.setText("←");
         back.setTextSize(24);
-        back.setTextColor(Color.WHITE);
+        back.setTextColor(Color.rgb(52, 56, 91));
         back.setAllCaps(false);
         back.setBackgroundColor(Color.TRANSPARENT);
         back.setMinWidth(dp(48));
@@ -403,7 +422,7 @@ public class MainActivity extends Activity {
         preview.addView(text("معاينة الساعة", 13, Color.rgb(177, 194, 230), false));
         content.addView(preview);
 
-        content.addView(text("تنسيق الساعة", 18, Color.WHITE, true),
+        content.addView(text("تنسيق الساعة", 18, Color.rgb(31, 35, 57), true),
                 spacedRowParams(dp(18)));
         content.addView(choiceRow("12 ساعة", "12:45 صباحًا"),
                 spacedRowParams(dp(8)));
@@ -459,7 +478,7 @@ public class MainActivity extends Activity {
         preview.addView(text("Wi-Fi  4G  ▰", 14, Color.rgb(177, 245, 222), true));
         content.addView(preview);
 
-        content.addView(text("خيارات متاحة", 18, Color.WHITE, true),
+        content.addView(text("خيارات متاحة", 18, Color.rgb(31, 35, 57), true),
                 spacedRowParams(dp(18)));
         content.addView(choiceRow("تنسيق الساعة", "12 / 24 ساعة"),
                 spacedRowParams(dp(8)));
@@ -506,7 +525,7 @@ public class MainActivity extends Activity {
 
     private void addVolumeSlider(LinearLayout container, AudioManager audio,
                                  String label, int stream) {
-        TextView title = text(label, 15, Color.WHITE, false);
+        TextView title = text(label, 15, Color.rgb(31, 35, 57), false);
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         titleParams.topMargin = dp(12);
@@ -607,7 +626,7 @@ public class MainActivity extends Activity {
         LinearLayout heading = new LinearLayout(this);
         heading.setOrientation(LinearLayout.VERTICAL);
         heading.setPadding(dp(14), 0, dp(8), 0);
-        heading.addView(text(title, 24, Color.WHITE, true));
+        heading.addView(text(title, 24, Color.rgb(31, 35, 57), true));
         heading.addView(text(subtitle, 12, MUTED, false));
         header.addView(heading, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -615,7 +634,7 @@ public class MainActivity extends Activity {
         Button back = new Button(this);
         back.setText("←");
         back.setTextSize(24);
-        back.setTextColor(Color.WHITE);
+        back.setTextColor(Color.rgb(52, 56, 91));
         back.setAllCaps(false);
         back.setBackgroundColor(Color.TRANSPARENT);
         back.setMinWidth(dp(48));
@@ -639,7 +658,7 @@ public class MainActivity extends Activity {
         row.setPadding(dp(16), dp(10), dp(16), dp(10));
         row.setBackground(rounded(SURFACE, 18));
 
-        row.addView(text(title, 15, Color.WHITE, false),
+        row.addView(text(title, 15, Color.rgb(31, 35, 57), false),
                 new LinearLayout.LayoutParams(0,
                         ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         row.addView(text(value, 12, MUTED, false));
@@ -651,7 +670,7 @@ public class MainActivity extends Activity {
         button.setText(label);
         button.setTextSize(14);
         button.setAllCaps(false);
-        button.setTextColor(BACKGROUND);
+        button.setTextColor(Color.WHITE);
         button.setBackground(rounded(ACCENT, 16));
         return button;
     }
