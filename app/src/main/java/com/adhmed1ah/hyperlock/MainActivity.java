@@ -9,10 +9,13 @@ import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -26,6 +29,7 @@ public class MainActivity extends Activity {
     private static final int MUTED = Color.rgb(166, 166, 166);
     private static final int ACCENT = Color.rgb(183, 243, 107);
     private LinearLayout moduleContainer;
+    private TextView emptySearchResult;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,8 +48,11 @@ public class MainActivity extends Activity {
 
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = text("Hyper Lock", 30, Color.WHITE, true);
-        header.addView(title, new LinearLayout.LayoutParams(0,
+        LinearLayout titleBlock = new LinearLayout(this);
+        titleBlock.setOrientation(LinearLayout.VERTICAL);
+        titleBlock.addView(text("Hyper Lock", 28, Color.WHITE, true));
+        titleBlock.addView(text("تخصيص هاتفك، وحدةً بعد وحدة", 13, MUTED, false));
+        header.addView(titleBlock, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
         Button updates = new Button(this);
@@ -70,15 +77,33 @@ public class MainActivity extends Activity {
         header.addView(settings);
         settings.setOnClickListener(view -> openDateSettings());
         page.addView(header, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(86)));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(76)));
+
+        EditText search = new EditText(this);
+        search.setSingleLine(true);
+        search.setTextSize(15);
+        search.setTextColor(Color.WHITE);
+        search.setHintTextColor(MUTED);
+        search.setHint("ابحث عن وحدة");
+        search.setPadding(dp(16), 0, dp(16), 0);
+        search.setBackground(rounded(SURFACE, 16));
+        search.setContentDescription("البحث عن وحدة");
+        LinearLayout.LayoutParams searchParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(52));
+        searchParams.topMargin = dp(8);
+        searchParams.bottomMargin = dp(12);
+        page.addView(search, searchParams);
 
         ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setClipToPadding(false);
         LinearLayout list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
-        list.setPadding(dp(12), dp(8), dp(12), dp(8));
-        list.setBackgroundColor(SURFACE);
+        list.setPadding(0, dp(4), 0, dp(8));
+        moduleContainer = list;
         scroll.addView(list);
 
+        addSectionHeading(list, "وحدات Hyper Lock");
         addModule(list, "تنسيق الساعة", R.drawable.ic_clock_style,
                 "اختيار التنسيق من إعدادات Android", this::showClockOptions);
         addModule(list, "شريط الحالة", R.drawable.ic_status_bar,
@@ -88,6 +113,7 @@ public class MainActivity extends Activity {
         addModule(list, "إشعارات Hyper Lock", R.drawable.ic_notification_history,
                 "إعدادات إشعارات التطبيق", this::openNotificationSettings);
 
+        addSectionHeading(list, "استكشف الوحدات");
         addCatalogIcon(list, "LockStar", "12", 0xFF4A58DA);
         addCatalogIcon(list, "QuickStar", "◷", 0xFF176F7A);
         addCatalogIcon(list, "Routines+", "✓", 0xFF5E43D3);
@@ -120,6 +146,27 @@ public class MainActivity extends Activity {
         page.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
+        emptySearchResult = text("لا توجد وحدات مطابقة للبحث", 14, MUTED, false);
+        emptySearchResult.setGravity(Gravity.CENTER);
+        emptySearchResult.setVisibility(View.GONE);
+        page.addView(emptySearchResult, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+
+        search.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence value, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence value, int start, int before, int count) {
+                filterModules(value.toString());
+            }
+
+            @Override
+            public void afterTextChanged(Editable value) {
+            }
+        });
+
         TextView note = text("تغييرات System UI محمية بواسطة Android",
                 12, MUTED, false);
         note.setGravity(Gravity.CENTER);
@@ -129,23 +176,55 @@ public class MainActivity extends Activity {
         AppUpdater.check(this, false);
     }
 
+    private void addSectionHeading(LinearLayout list, String title) {
+        TextView heading = text(title, 16, ACCENT, true);
+        heading.setPadding(dp(4), dp(14), dp(4), dp(10));
+        heading.setTag(null);
+        list.addView(heading, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    private void filterModules(String query) {
+        String normalizedQuery = query.trim().toLowerCase(java.util.Locale.ROOT);
+        int matchingModules = 0;
+        for (int i = 0; i < moduleContainer.getChildCount(); i++) {
+            View child = moduleContainer.getChildAt(i);
+            Object tag = child.getTag();
+            if (tag instanceof String) {
+                boolean matches = ((String) tag).toLowerCase(java.util.Locale.ROOT)
+                        .contains(normalizedQuery);
+                child.setVisibility(matches ? View.VISIBLE : View.GONE);
+                if (matches) {
+                    matchingModules++;
+                }
+            } else {
+                child.setVisibility(normalizedQuery.isEmpty() ? View.VISIBLE : View.GONE);
+            }
+        }
+        boolean noMatches = !normalizedQuery.isEmpty() && matchingModules == 0;
+        ((View) moduleContainer.getParent())
+                .setVisibility(noMatches ? View.GONE : View.VISIBLE);
+        emptySearchResult.setVisibility(noMatches ? View.VISIBLE : View.GONE);
+    }
+
     private void addModule(LinearLayout list, String title, int iconResource,
                            String subtitle, Runnable action) {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        row.setMinimumHeight(dp(104));
-        row.setPadding(dp(14), dp(10), dp(14), dp(10));
+        row.setMinimumHeight(dp(94));
+        row.setPadding(dp(12), dp(10), dp(12), dp(10));
+        row.setBackground(rounded(SURFACE, 18));
 
         ImageView icon = new ImageView(this);
         icon.setImageResource(iconResource);
-        row.addView(icon, new LinearLayout.LayoutParams(dp(68), dp(68)));
+        row.addView(icon, new LinearLayout.LayoutParams(dp(64), dp(64)));
 
         LinearLayout labels = new LinearLayout(this);
         labels.setOrientation(LinearLayout.VERTICAL);
-        labels.setPadding(dp(18), 0, 0, 0);
-        labels.addView(text(title, 19, Color.WHITE, false));
+        labels.setPadding(dp(14), 0, 0, 0);
+        labels.addView(text(title, 17, Color.WHITE, true));
         TextView detail = text(subtitle, 12, MUTED, false);
         LinearLayout.LayoutParams detailParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -155,8 +234,9 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
         row.setContentDescription(title + ". " + subtitle);
+        row.setTag(title);
         row.setOnClickListener(view -> action.run());
-        list.addView(row);
+        list.addView(row, moduleCardParams());
     }
 
     private void addCatalogIcon(LinearLayout list, String title, String glyph,
@@ -165,24 +245,33 @@ public class MainActivity extends Activity {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        row.setMinimumHeight(dp(104));
-        row.setPadding(dp(14), dp(10), dp(14), dp(10));
+        row.setMinimumHeight(dp(94));
+        row.setPadding(dp(12), dp(10), dp(12), dp(10));
+        row.setBackground(rounded(SURFACE, 18));
 
         CatalogIconView icon = new CatalogIconView(this, title, iconColor);
-        row.addView(icon, new LinearLayout.LayoutParams(dp(68), dp(68)));
+        row.addView(icon, new LinearLayout.LayoutParams(dp(64), dp(64)));
 
         LinearLayout labels = new LinearLayout(this);
         labels.setOrientation(LinearLayout.VERTICAL);
-        labels.setPadding(dp(18), 0, 0, 0);
-        labels.addView(text(title, 18, Color.WHITE, false));
-        labels.addView(text("فتح أو البحث عن الوحدة",
+        labels.setPadding(dp(14), 0, 0, 0);
+        labels.addView(text(title, 17, Color.WHITE, true));
+        labels.addView(text("معاينة وتفاصيل الوحدة",
                 12, MUTED, false));
         row.addView(labels, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
         row.setContentDescription(title);
+        row.setTag(title);
         row.setOnClickListener(view -> showCatalogDetail(title, iconColor));
-        list.addView(row);
+        list.addView(row, moduleCardParams());
+    }
+
+    private LinearLayout.LayoutParams moduleCardParams() {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = dp(8);
+        return params;
     }
 
     private void showCatalogDetail(String title, int iconColor) {
