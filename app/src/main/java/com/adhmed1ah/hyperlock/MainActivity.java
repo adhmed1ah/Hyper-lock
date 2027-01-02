@@ -31,7 +31,6 @@ public class MainActivity extends Activity {
     private static final int ACCENT = Color.rgb(84, 69, 244);
     private LinearLayout moduleContainer;
     private TextView emptySearchResult;
-    private boolean splashShown;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,19 +42,7 @@ public class MainActivity extends Activity {
             systemUiVisibility |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         }
         getWindow().getDecorView().setSystemUiVisibility(systemUiVisibility);
-        showBrandSplash();
-    }
-
-    private void showBrandSplash() {
-        splashShown = true;
-        BrandSplashView splash = new BrandSplashView(this);
-        setContentView(splash);
-        splash.postDelayed(() -> {
-            if (!isFinishing() && splashShown) {
-                splashShown = false;
-                renderScreen();
-            }
-        }, 1700);
+        renderScreen();
     }
 
     private void renderScreen() {
